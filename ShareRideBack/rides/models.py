@@ -1,120 +1,120 @@
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
-class User(models.Model):
-    """Application user, mirrors the ``users`` table in database/schema.sql."""
+class TimeStampedModel(models.Model):
 
-    DRIVER = 'driver'
-    PASSENGER = 'passenger'
-    ROLE_CHOICES = [
-        (DRIVER, 'Driver'),
-        (PASSENGER, 'Passenger'),
-    ]
-
-    name = models.CharField(max_length=100)
-    email = models.EmailField(max_length=255, unique=True)
-    password_hash = models.CharField(max_length=255)
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
-    phone = models.CharField(max_length=20, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'users'
+        abstract = True
 
-    def __str__(self):
-        return f'{self.name} ({self.email})'
+class Trip(TimeStampedModel):
 
-
-class Trip(models.Model):
-    """Trip offered by a driver, mirrors the ``trips`` table."""
-
-    STATUS_ACTIVE = 'active'
-    STATUS_CHOICES = [
-        (STATUS_ACTIVE, 'Active'),
-    ]
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        CANCELLED = "cancelled", "Cancelled"
 
     driver = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='trips',
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="trips"
     )
     from_city = models.CharField(max_length=100)
     to_city = models.CharField(max_length=100)
-    trip_date = models.DateField()
-    trip_start = models.TimeField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    total_seats = models.IntegerField()
-    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default=STATUS_ACTIVE)
+    departure = models.DateTimeField(help_text="Date and time the trip starts")
+    price_per_seat = models.DecimalField(
+        "Price per seat (KGS)", max_digits=8, decimal_places=2, validators=[MinValueValidator(0.01)]
+    )
+    total_seats = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(8)]
+    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
 
     class Meta:
-        db_table = 'trips'
+        ordering = ["departure"]
         constraints = [
-            models.CheckConstraint(condition=models.Q(price__gte=0), name='trips_price_gte_0'),
-            models.CheckConstraint(condition=models.Q(total_seats__gt=0), name='trips_total_seats_gt_0'),
+            # Safety net inside the database: even a bug in our Python code cannot save nonsense.
+            models.CheckConstraint(condition=models.Q(total_seats__gte=1), name="trip_has_at_least_one_seat"),
+            models.CheckConstraint(condition=models.Q(price_per_seat__gt=0), name="trip_price_is_positive"),
         ]
 
-    def __str__(self):
-        return f'{self.from_city} -> {self.to_city} ({self.trip_date})'
+    @property
+    def route(self) -> str:
+        return f"{self.from_city} → {self.to_city}"
+
+    @property
+    def is_past(self) -> bool:
+        return self.departure < timezone.now()
+
+    @property
+    def is_cancelled(self) -> bool:
+        return self.status == self.Status.CANCELLED
+
+    def clean(self):
+        """Model-level validation. Forms and the admin call this automatically."""
+        if self.from_city and self.to_city and self.from_city.strip().lower() == self.to_city.strip().lower():
+            raise ValidationError({"to_city": "Destination must be different from the departure city."})
+
+    def __str__(self) -> str:
+        return f"{self.route} ({self.departure:%d %b %Y %H:%M})"
 
 
-class Booking(models.Model):
-    """Seats booked on a trip, mirrors the ``bookings`` table."""
 
-    trip = models.ForeignKey(
-        Trip,
-        on_delete=models.CASCADE,
-        related_name='bookings',
-    )
+class Booking(TimeStampedModel):
+    """A passenger's reservation of seats on a trip.
+
+    Booking is the link between Passenger and Trip: one passenger can book many trips,
+    and one trip can have many passengers (a many-to-many relationship with its own data).
+    """
+
+    class Status(models.TextChoices):
+        CONFIRMED = "confirmed", "Confirmed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="bookings")
     passenger = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='bookings',
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookings"
     )
-    seats_booked = models.IntegerField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    seats = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    total_price = models.DecimalField(max_digits=10, decimal_places=2)  # price locked at booking time
+    pricing_plan = models.CharField(max_length=50, default="Standard price")  # which tariff was used
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMED)
 
     class Meta:
-        db_table = 'bookings'
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["trip", "passenger"],
+                condition=models.Q(status="confirmed"),
+                name="one_active_booking_per_passenger_per_trip",
+            ),
+            models.CheckConstraint(condition=models.Q(seats__gte=1), name="booking_has_at_least_one_seat"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.passenger} - {self.trip.route} ({self.seats} seat(s))"
+
+
+
+class Review(TimeStampedModel):
+    """A passenger's rating of the driver, tied to ONE booking, so one review per ride."""
+
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="review")
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    comment = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(seats_booked__gt=0),
-                name='bookings_seats_booked_gt_0',
+                condition=models.Q(rating__gte=1, rating__lte=5), name="review_rating_between_1_and_5"
             ),
         ]
 
-    def __str__(self):
-        return f'Booking #{self.pk} for trip #{self.trip_id}'
-
-
-class Review(models.Model):
-    """Review left for a driver after a trip, mirrors the ``reviews`` table."""
-
-    trip = models.ForeignKey(
-        Trip,
-        on_delete=models.CASCADE,
-        related_name='reviews',
-    )
-    passenger = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='reviews_written',
-    )
-    driver = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='reviews_received',
-    )
-    rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
-    comment = models.TextField(null=True, blank=True)
-
-    class Meta:
-        db_table = 'reviews'
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(rating__gte=1) & models.Q(rating__lte=5),
-                name='reviews_rating_between_1_and_5',
-            ),
-        ]
-
-    def __str__(self):
-        return f'Review #{self.pk} ({self.rating}/5)'
+    def __str__(self) -> str:
+        return f"{self.rating}/5 for booking #{self.booking_id}"
