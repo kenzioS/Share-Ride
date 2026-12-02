@@ -4,6 +4,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+from rides.querysets import TripQuerySet
+
 
 class TimeStampedModel(models.Model):
 
@@ -33,6 +35,8 @@ class Trip(TimeStampedModel):
     )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
 
+    objects = TripQuerySet.as_manager()  # adds with_rating(), search(), sorted_by()
+
     class Meta:
         ordering = ["departure"]
         constraints = [
@@ -52,6 +56,21 @@ class Trip(TimeStampedModel):
     @property
     def is_cancelled(self) -> bool:
         return self.status == self.Status.CANCELLED
+
+    @property
+    def booked_seats(self) -> int:
+        """Seats taken by CONFIRMED bookings (a cancelled booking gives its seats back)."""
+        total = self.bookings.filter(status=Booking.Status.CONFIRMED).aggregate(total=models.Sum("seats"))["total"]
+        return total or 0
+
+    @property
+    def free_seats(self) -> int:
+        # Calculated every time, never stored: a stored number could drift out of sync.
+        return self.total_seats - self.booked_seats
+
+    @property
+    def is_full(self) -> bool:
+        return self.free_seats <= 0
 
     def clean(self):
         """Model-level validation. Forms and the admin call this automatically."""
