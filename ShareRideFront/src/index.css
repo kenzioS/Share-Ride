@@ -1,26 +1,29 @@
+/* Design tokens. Plain CSS variables so they copy 1:1 into Django's static/css/style.css */
 :root {
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Onest', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --asphalt: #0f2a5c;      /* brand navy (existing) */
+  --asphalt-deep: #091c40;
+  --lane: #ffc533;         /* road-marking yellow: CTA + route lines */
+  --lane-dark: #e6ac14;
+  --mist: #eef2f9;
+  --ink: #10213f;
+  --muted: #56657f;
+  --line: #d9e0ee;
+  --ok: #1a7f4b;
+  --warn: #b4540a;
+  --radius: 14px;
+  --radius-sm: 8px;
 
-  font: 16px/1.5 var(--sans);
-  color: #0f2a5c;
-  background: #ffffff;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  font: 16px/1.5 var(--font);
+  color: var(--ink);
+  background: var(--mist);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #ffffff;
-}
-
-#root {
-  min-height: 100svh;
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+#root { min-height: 100svh; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lane); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }
