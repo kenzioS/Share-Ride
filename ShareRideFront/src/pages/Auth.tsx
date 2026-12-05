@@ -16,7 +16,7 @@ type FieldProps = {
   autoComplete?: string
 }
 
-function Field({ id, label, value, onChange, error, type = 'text', hint, autoComplete }: FieldProps) {
+export function Field({ id, label, value, onChange, error, type = 'text', hint, autoComplete }: FieldProps) {
   const [show, setShow] = useState(false)
   const isPassword = type === 'password'
   return (
@@ -83,6 +83,7 @@ export function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [role, setRole] = useState<'passenger' | 'driver'>('passenger')
   const [errors, setErrors] = useState<Errors>({})
   const [sent, setSent] = useState(false)
 
@@ -95,7 +96,7 @@ export function Register() {
     if (confirm !== password) next.confirm = 'Passwords do not match.'
     setErrors(next)
     setSent(Object.keys(next).length === 0)
-    // TODO: when the form is valid, call the register API here.
+    // TODO: when the form is valid, call the register API here (send name, email, password, role).
   }
 
   return (
@@ -104,6 +105,18 @@ export function Register() {
         <h1>Create your account</h1>
         <p className="sub">One account to book seats and offer rides.</p>
         {sent && <div className="notice">Form is valid. The API is not connected yet.</div>}
+        <div className="field">
+          <span className="label" id="role-label">I am a</span>
+          <div className="roles" role="radiogroup" aria-labelledby="role-label">
+            {(['passenger', 'driver'] as const).map((r) => (
+              <label key={r} className={`role ${role === r ? 'on' : ''}`}>
+                <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} />
+                <strong>{r === 'passenger' ? 'Passenger' : 'Driver'}</strong>
+                <span>{r === 'passenger' ? 'Book seats on rides' : 'Offer rides, share costs'}</span>
+              </label>
+            ))}
+          </div>
+        </div>
         <Field id="name" label="Full name" value={name} onChange={setName} error={errors.name} autoComplete="name" />
         <Field id="email" label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" />
         <Field id="password" label="Password" type="password" value={password} onChange={setPassword} error={errors.password} hint="At least 8 characters." autoComplete="new-password" />
