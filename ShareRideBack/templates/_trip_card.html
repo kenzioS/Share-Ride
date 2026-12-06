@@ -1,0 +1,24 @@
+{# Use: {% include '_trip_card.html' with trip=trip %}. Needs trip.free_seats and trip.avg_rating (annotations from the view). #}
+{% url 'trip_detail' trip.pk as detail_url %}
+<article class="trip">
+  <div class="trip-when">{{ trip.departure|date:"D, j M" }}</div>
+  <div class="route">
+    <div class="stop"><strong>{{ trip.departure|date:"H:i" }}</strong><span>{{ trip.from_city }}</span></div>
+    <div class="lane" aria-hidden="true"></div>
+    <div class="stop end"><strong>{{ trip.to_city }}</strong><span>Destination</span></div>
+  </div>
+  <div class="trip-meta">
+    <span class="avatar" aria-hidden="true">{{ trip.driver.first_name|default:trip.driver.username|first|upper }}</span>
+    <span class="driver">{{ trip.driver }}</span>
+    {% include '_rating.html' with value=trip.avg_rating %}
+    {% if trip.free_seats is not None %}
+      <span class="seats{% if trip.free_seats == 0 %} full{% elif trip.free_seats == 1 %} low{% endif %}">
+        {% if trip.free_seats == 0 %}Full{% else %}{{ trip.free_seats }} seat{{ trip.free_seats|pluralize }} left{% endif %}
+      </span>
+    {% endif %}
+  </div>
+  <div class="trip-side">
+    <div class="price">{{ trip.price_per_seat|floatformat:"0" }} сом <small>per seat</small></div>
+    <a class="btn {% if trip.free_seats == 0 %}btn-outline{% else %}btn-lane{% endif %}" href="{{ detail_url }}">{% if trip.free_seats == 0 %}View ride{% else %}Book a seat{% endif %}</a>
+  </div>
+</article>

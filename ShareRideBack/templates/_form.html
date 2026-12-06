@@ -1,0 +1,15 @@
+{# Renders any Django form with inline errors. Use: {% include '_form.html' with form=form %}. Add skip="role" to leave one field out. #}
+{% if form.non_field_errors %}
+  <div class="notice bad" role="alert">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>
+{% endif %}
+{% for field in form %}{% if field.name != skip %}
+  <div class="field{% if field.errors %} has-error{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="input-row">
+      {{ field }}
+      {% if field.field.widget.input_type == 'password' %}<button type="button" class="toggle" data-toggle="{{ field.id_for_label }}">Show</button>{% endif %}
+    </div>
+    {% if field.errors %}<span class="error" role="alert">{{ field.errors|join:" " }}</span>
+    {% elif field.help_text %}<div class="hint">{{ field.help_text }}</div>{% endif %}
+  </div>
+{% endif %}{% endfor %}
