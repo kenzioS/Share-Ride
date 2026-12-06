@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+{% url 'trip_list' as trip_list_url %}
+<section class="hero">
+  <div class="wrap">
+    <h1>Travel between cities with drivers going your way</h1>
+    <p>Book a seat on a ride that is already leaving, or offer your empty seats and split the cost of the road.</p>
+  </div>
+</section>
+<main class="wrap">
+  <form class="search" method="get" action="{{ trip_list_url }}" role="search">
+    {% for field in search_form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+    {% endfor %}
+    <button type="submit" class="btn btn-lane">Search rides</button>
+  </form>
+
+  <div class="trust">
+    <div><h3>Pay the driver, nothing extra</h3><p>ShareRide adds no commission. The price you see is the price of the seat.</p></div>
+    <div><h3>Know who is driving</h3><p>Every driver has a profile and ratings from passengers who rode with them.</p></div>
+    <div><h3>Book 3 seats, save 10%</h3><p>Travelling as a group? The discount is applied automatically when you book.</p></div>
+  </div>
+
+  <section class="section" aria-labelledby="up-title">
+    <div class="section-head"><h2 id="up-title">Upcoming rides</h2></div>
+    <div class="trips">
+      {% for trip in upcoming_trips %}
+        {% include '_trip_card.html' with trip=trip %}
+      {% empty %}
+        <div class="empty"><strong>No rides yet</strong>Offer a ride on your route, or check back soon.</div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

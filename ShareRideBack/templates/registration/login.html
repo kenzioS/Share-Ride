@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+{% url 'register' as register_url %}
+<main class="auth-page">
+  <form class="auth-card" method="post" novalidate>
+    {% csrf_token %}
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to book seats and manage your rides.</p>
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include '_form.html' with form=form %}
+    <button type="submit" class="btn btn-lane">Log in</button>
+    <p class="switch">New to ShareRide? <a href="{{ register_url }}">Create an account</a></p>
+  </form>
+</main>
+{% endblock %}

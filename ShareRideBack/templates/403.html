@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+{% url 'home' as home_url %}
+<main class="error-page">
+  <div class="code">403</div>
+  <h1>Access denied</h1>
+  <p>You do not have permission to open this page.</p>
+  <a class="btn btn-lane" href="{{ home_url }}">Back to home</a>
+</main>
+{% endblock %}

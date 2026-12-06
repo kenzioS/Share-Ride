@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+{% url 'login' as login_url %}
+<main class="auth-page">
+  <form class="auth-card" method="post" novalidate>
+    {% csrf_token %}
+    <h1>Create your account</h1>
+    <p class="sub">One account to book seats and offer rides.</p>
+    {% if form.role %}
+    <div class="field{% if form.role.errors %} has-error{% endif %}">
+      <span class="label" id="role-label">I am a</span>
+      <div class="roles" role="radiogroup" aria-labelledby="role-label">
+        {% for radio in form.role %}
+          <label class="role">{{ radio.tag }}<strong>{{ radio.choice_label }}</strong><span>{% if radio.data.value == 'driver' %}Offer rides, share costs{% else %}Book seats on rides{% endif %}</span></label>
+        {% endfor %}
+      </div>
+      {% if form.role.errors %}<span class="error" role="alert">{{ form.role.errors|join:" " }}</span>{% endif %}
+    </div>
+    {% endif %}
+    {% include '_form.html' with form=form skip='role' %}
+    <button type="submit" class="btn btn-lane">Sign up</button>
+    <p class="switch">Already have an account? <a href="{{ login_url }}">Log in</a></p>
+  </form>
+</main>
+{% endblock %}

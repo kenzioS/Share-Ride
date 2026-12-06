@@ -1,0 +1,65 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shared rides between cities{% endblock %} | ShareRide</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{# {% url ... as var %} does not fail when a URL name does not exist yet, so the layout works while the backend is still being built. #}
+{% url 'home' as home_url %}{% url 'trip_list' as trip_list_url %}{% url 'trip_create' as trip_create_url %}
+{% url 'my_trips' as my_trips_url %}{% url 'my_bookings' as my_bookings_url %}
+{% url 'login' as login_url %}{% url 'register' as register_url %}{% url 'logout' as logout_url %}
+<div class="page">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="{{ home_url }}">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="6" cy="22" r="4" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="24" cy="8" r="4" fill="#ffc533"/><path d="M9 19 C 14 15, 16 15, 21 11" stroke="#ffc533" stroke-width="2.5" stroke-dasharray="3 3" fill="none"/></svg>
+        ShareRide
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        {% with name=request.resolver_match.url_name %}
+        <a href="{{ trip_list_url|default:home_url }}"{% if name == 'home' or name == 'trip_list' %} aria-current="page"{% endif %}>Find a ride</a>
+        {% if user.is_authenticated %}
+          {% if user.is_driver %}
+            <a href="{{ trip_create_url }}"{% if name == 'trip_create' %} aria-current="page"{% endif %}>Offer a ride</a>
+            <a href="{{ my_trips_url }}"{% if name == 'my_trips' %} aria-current="page"{% endif %}>My trips</a>
+          {% endif %}
+          {% if user.is_passenger %}
+            <a href="{{ my_bookings_url }}"{% if name == 'my_bookings' %} aria-current="page"{% endif %}>My bookings</a>
+          {% endif %}
+        {% endif %}
+        {% endwith %}
+      </nav>
+      <div class="auth">
+        {% if user.is_authenticated %}
+          <span class="who">{{ user.get_username }}</span>
+          <form method="post" action="{{ logout_url }}">{% csrf_token %}<button type="submit" class="btn btn-ghost">Log out</button></form>
+        {% else %}
+          <a class="btn btn-ghost" href="{{ login_url }}">Log in</a>
+          <a class="btn btn-lane" href="{{ register_url }}">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="wrap messages" role="status">
+    {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <div class="wrap"><span>ShareRide, a university OOP project</span><span>Bishkek, Kyrgyzstan</span></div>
+  </footer>
+</div>
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>
