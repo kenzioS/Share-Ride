@@ -11,6 +11,7 @@ class AccountsAuthTests(TestCase):
             username="testuser",
             email="test@example.com",
             password="StrongPassword123!",
+            role="passenger"
         )
 
     def test_register_page_loads(self):
@@ -23,12 +24,28 @@ class AccountsAuthTests(TestCase):
             {
                 "username": "newuser",
                 "email": "new@example.com",
+                "role": "driver",
                 "password1": "StrongPassword123!",
                 "password2": "StrongPassword123!",
             },
         )
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(User.objects.filter(username="newuser").exists())
+        new_user = User.objects.get(username="newuser")
+        self.assertTrue(new_user.is_driver)
+
+    def test_invalid_registration_shows_errors(self):
+        response = self.client.post(
+            reverse("accounts:register"),
+            {
+                "username": "baduser",
+                "email": "bad@example.com",
+                "role": "passenger",
+                "password1": "StrongPassword123!",
+                "password2": "DifferentPassword123!",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username="baduser").exists())
 
     def test_login_page_loads(self):
         response = self.client.get(reverse("accounts:login"))
