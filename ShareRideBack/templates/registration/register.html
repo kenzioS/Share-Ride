@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-{% url 'login' as login_url %}
+{% url 'accounts:login' as login_url %}
 <main class="auth-page">
   <form class="auth-card" method="post" novalidate>
     {% csrf_token %}

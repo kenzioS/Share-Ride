@@ -14,7 +14,7 @@
 {# {% url ... as var %} does not fail when a URL name does not exist yet, so the layout works while the backend is still being built. #}
 {% url 'home' as home_url %}{% url 'trip_list' as trip_list_url %}{% url 'trip_create' as trip_create_url %}
 {% url 'my_trips' as my_trips_url %}{% url 'my_bookings' as my_bookings_url %}
-{% url 'login' as login_url %}{% url 'register' as register_url %}{% url 'logout' as logout_url %}
+{% url 'accounts:login' as login_url %}{% url 'accounts:register' as register_url %}{% url 'accounts:logout' as logout_url %}
 <div class="page">
   <header class="site-header">
     <div class="wrap">
