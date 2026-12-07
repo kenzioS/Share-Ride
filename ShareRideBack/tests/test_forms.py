@@ -101,3 +101,59 @@ class TripFormTests(TestCase):
             price_per_seat="600", total_seats=str(trip.total_seats),
         )
         self.assertTrue(TripForm(data, instance=trip).is_valid())
+       
+
+class TripFilterFormTests(TestCase):
+    def setUp(self):
+        self.driver = make_user()
+        self.cheap = make_trip(self.driver, from_city="Bishkek", to_city="Osh",
+                               price_per_seat=Decimal("300"), departure=timezone.now() + timedelta(days=5))
+        self.dear = make_trip(self.driver, from_city="Bishkek", to_city="Karakol",
+                              price_per_seat=Decimal("900"), departure=timezone.now() + timedelta(days=2))
+        self.other = make_trip(self.driver, from_city="Naryn", to_city="Osh",
+                               price_per_seat=Decimal("500"), departure=timezone.now() + timedelta(days=3))
+
+    def search(self, **params):
+        return list(TripFilterForm(params).apply(Trip.objects.all()))
+
+    def test_empty_search_returns_everything_earliest_first(self):
+        self.assertEqual(self.search(), [self.dear, self.other, self.cheap])
+
+    def test_filter_by_from_city_ignores_case(self):
+        self.assertEqual(set(self.search(from_city="bISH")), {self.cheap, self.dear})
+
+    def test_filter_by_to_city(self):
+        self.assertEqual(set(self.search(to_city="osh")), {self.cheap, self.other})
+
+    def test_filter_by_both_cities(self):
+        self.assertEqual(self.search(from_city="bishkek", to_city="osh"), [self.cheap])
+
+    def test_filter_by_date(self):
+        day = timezone.localtime(self.other.departure).date().isoformat()
+        self.assertEqual(self.search(date=day), [self.other])
+
+    def test_sort_cheapest(self):
+        self.assertEqual(self.search(sort="cheapest"), [self.cheap, self.other, self.dear])
+
+    def test_no_match_returns_empty_list(self):
+        self.assertEqual(self.search(from_city="Atlantis"), [])
+
+    def test_bad_date_is_ignored_and_reported(self):
+        form = TripFilterForm({"date": "32/13/abc", "from_city": "naryn"})
+        result = list(form.apply(Trip.objects.all()))
+        self.assertEqual(result, [self.other])  # the valid field still works
+        self.assertIn("date", form.errors)
+
+    def test_unknown_sort_is_reported_and_falls_back_to_earliest(self):
+        form = TripFilterForm({"sort": "hack"})
+        result = list(form.apply(Trip.objects.all()))
+        self.assertIn("sort", form.errors)
+        self.assertEqual(result, [self.dear, self.other, self.cheap])
+
+    def test_sort_choices_come_from_trip_sorting(self):
+        keys = [key for key, _label in TripFilterForm().fields["sort"].choices]
+        self.assertEqual(keys, ["earliest", "cheapest", "best_rated"])
+
+    def test_cyrillic_search_ignores_case(self):
+        make_trip(self.driver, from_city="Бишкек", to_city="Ош")
+        self.assertEqual(len(self.search(from_city="бишкек")), 1)
