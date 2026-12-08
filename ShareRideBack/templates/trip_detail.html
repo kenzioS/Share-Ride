@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ trip.from_city }} to {{ trip.to_city }}{% endblock %}
+{% block content %}
+<main class="wrap page-body">
+  <div class="page-head">
+    <div>
+      <h1>{{ trip.from_city }} → {{ trip.to_city }}</h1>
+      <p>{{ trip.departure|date:"l, j F Y" }} at {{ trip.departure|date:"H:i" }}</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'trip_list' %}">Back to rides</a>
+  </div>
+
+  <div class="offer">
+    <article class="card">
+      <div class="route">
+        <div class="stop"><strong>{{ trip.departure|date:"H:i" }}</strong><span>{{ trip.from_city }}</span></div>
+        <div class="lane" aria-hidden="true"></div>
+        <div class="stop end"><strong>{{ trip.to_city }}</strong><span>Destination</span></div>
+      </div>
+
+      <div class="trip-meta">
+        <span class="avatar" aria-hidden="true">{{ trip.driver.first_name|default:trip.driver.username|first|upper }}</span>
+        <span class="driver">{{ trip.driver }}</span>
+        {% include '_rating.html' with value=trip.driver_rating count=trip.driver_review_count %}
+        {% if trip.is_cancelled %}
+          <span class="badge off">Cancelled</span>
+        {% elif trip.is_past %}
+          <span class="badge off">Completed</span>
+        {% elif trip.is_full %}
+          <span class="badge warn">Full</span>
+        {% else %}
+          <span class="badge">{{ trip.free_seats }} seat{{ trip.free_seats|pluralize }} left</span>
+        {% endif %}
+      </div>
+
+      <div class="price">{{ trip.price_per_seat|floatformat:"0" }} сом <small>per seat</small></div>
+      <p class="note">
+        {% if trip.is_cancelled %}
+          The driver cancelled this ride.
+        {% elif trip.is_past %}
+          This ride has already departed.
+        {% else %}
+          {{ trip.booked_seats }} of {{ trip.total_seats }} seats are booked.
+        {% endif %}
+      </p>
+    </article>
+
+    <aside class="card">
+      {% if can_book %}
+        <h2>Book a seat</h2>
+        <form class="form-grid" method="post" action="{% url 'trip_book' trip.pk %}">
+          {% csrf_token %}
+          <div class="field wide">
+            <label for="{{ booking_form.seats.id_for_label }}">How many seats?</label>
+            {{ booking_form.seats }}
+            <div class="hint">{{ trip.free_seats }} seat{{ trip.free_seats|pluralize }} still available.</div>
+          </div>
+          <button type="submit" class="btn btn-lane wide">Confirm booking</button>
+        </form>
+      {% elif not user.is_authenticated %}
+        <h2>Want a seat?</h2>
+        <p class="note">Log in as a passenger to book this ride.</p>
+        <a class="btn btn-lane" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in to book</a>
+      {% elif is_owner %}
+        <h2>This is your ride</h2>
+        <p class="note">Manage it from your trips page, where you can also cancel it.</p>
+        <a class="btn btn-outline" href="{% url 'my_trips' %}">Go to My trips</a>
+      {% elif trip.is_cancelled %}
+        <h2>Ride cancelled</h2>
+        <p class="note">The driver is no longer making this trip.</p>
+        <a class="btn btn-outline" href="{% url 'trip_list' %}">Find another ride</a>
+      {% elif trip.is_past %}
+        <h2>Ride finished</h2>
+        <p class="note">This ride has already departed.</p>
+        <a class="btn btn-outline" href="{% url 'trip_list' %}">Find another ride</a>
+      {% elif trip.is_full %}
+        <h2>No seats left</h2>
+        <p class="note">This ride is full, but similar rides may still have space.</p>
+        <a class="btn btn-outline" href="{% url 'trip_list' %}">Find another ride</a>
+      {% else %}
+        <h2>Not available</h2>
+        <p class="note">This ride cannot be booked with your account.</p>
+        <a class="btn btn-outline" href="{% url 'trip_list' %}">Find another ride</a>
+      {% endif %}
+    </aside>
+  </div>
+</main>
+{% endblock %}

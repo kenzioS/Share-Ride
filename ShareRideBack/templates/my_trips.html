@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My trips{% endblock %}
+{% block content %}
+<main class="wrap page-body">
+  <div class="page-head">
+    <div>
+      <h1>My trips</h1>
+      <p>Rides you offer as a driver.</p>
+    </div>
+    <a class="btn btn-lane" href="{% url 'trip_create' %}">Offer a ride</a>
+  </div>
+
+  <div class="tabs" role="tablist" data-tabs>
+    <button type="button" role="tab" aria-selected="true" data-tab="upcoming">Upcoming</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="past">Past</button>
+  </div>
+
+  <section data-tab-panel="upcoming" aria-label="Upcoming rides">
+    <div class="trips">
+      {% for trip in upcoming_trips %}
+        {% include '_driver_trip_card.html' with trip=trip %}
+      {% empty %}
+        <div class="empty">
+          <strong>No upcoming rides</strong>
+          Offer your first ride and passengers can start booking seats.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section data-tab-panel="past" aria-label="Past rides" hidden>
+    <div class="trips">
+      {% for trip in past_trips %}
+        {% include '_driver_trip_card.html' with trip=trip %}
+      {% empty %}
+        <div class="empty">
+          <strong>No past rides yet</strong>
+          Rides move here after their departure time.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}
