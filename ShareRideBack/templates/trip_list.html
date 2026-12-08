@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Find a ride{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <h1>Find a ride going your way</h1>
+    <p>Search rides between cities, compare the price, and book a seat next to a driver you can trust.</p>
+  </div>
+</section>
+<main class="wrap">
+  <form class="search" method="get" role="search">
+    {% for field in search_form %}
+      <div class="field{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<span class="error" role="alert">{{ field.errors|join:" " }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-lane">Search rides</button>
+  </form>
+
+  <section class="section" aria-labelledby="results-title">
+    <div class="section-head">
+      <h2 id="results-title">Rides leaving soon</h2>
+      <p>{{ result_count }} ride{{ result_count|pluralize }} found</p>
+    </div>
+    <div class="trips">
+      {% for trip in trips %}
+        {% include '_trip_card.html' with trip=trip %}
+      {% empty %}
+        <div class="empty">
+          <strong>No rides match your search</strong>
+          Try another date or route, or offer a ride on this route yourself.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

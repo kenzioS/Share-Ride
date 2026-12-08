@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Offer a ride{% endblock %}
+{% block content %}
+<main class="wrap page-body">
+  <div class="page-head">
+    <div>
+      <h1>Offer a ride</h1>
+      <p>Tell passengers where you are going and split the cost of the road.</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'my_trips' %}">My trips</a>
+  </div>
+
+  <div class="offer">
+    <form class="card form-grid" method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="notice bad wide" role="alert">
+          {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="field{% if field.errors %} has-error{% endif %}{% if field.name == 'departure' %} wide{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <span class="error" role="alert">{{ field.errors|join:" " }}</span>
+          {% elif field.help_text %}
+            <div class="hint">{{ field.help_text }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-lane wide">Publish ride</button>
+    </form>
+
+    <aside class="card summary" aria-live="polite">
+      <h2>Your ride</h2>
+      <div class="route">
+        <div class="stop"><strong id="summary-time">--:--</strong><span id="summary-from">From</span></div>
+        <div class="lane" aria-hidden="true"></div>
+        <div class="stop end"><strong id="summary-to">To</strong><span>Destination</span></div>
+      </div>
+      <p class="note" id="summary-date">Choose a date and time.</p>
+      <div class="earn">
+        <strong id="summary-earn">0 сом</strong>
+        <span id="summary-note">if all seats are booked. Passengers booking 3+ seats get 10% off.</span>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}
