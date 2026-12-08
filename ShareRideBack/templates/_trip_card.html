@@ -1,4 +1,4 @@
-{# Use: {% include '_trip_card.html' with trip=trip %}. Needs trip.free_seats and trip.avg_rating (annotations from the view). #}
+{# Use: {% include '_trip_card.html' with trip=trip %}. Needs trip.free_seats, trip.driver_rating and trip.driver_review_count (annotations from the view). #}
 {% url 'trip_detail' trip.pk as detail_url %}
 <article class="trip">
   <div class="trip-when">{{ trip.departure|date:"D, j M" }}</div>
@@ -10,7 +10,7 @@
   <div class="trip-meta">
     <span class="avatar" aria-hidden="true">{{ trip.driver.first_name|default:trip.driver.username|first|upper }}</span>
     <span class="driver">{{ trip.driver }}</span>
-    {% include '_rating.html' with value=trip.avg_rating %}
+    {% include '_rating.html' with value=trip.driver_rating count=trip.driver_review_count %}
     {% if trip.free_seats is not None %}
       <span class="seats{% if trip.free_seats == 0 %} full{% elif trip.free_seats == 1 %} low{% endif %}">
         {% if trip.free_seats == 0 %}Full{% else %}{{ trip.free_seats }} seat{{ trip.free_seats|pluralize }} left{% endif %}

@@ -1,2 +1,2 @@
-{# One rating partial for cards, detail page and my trips. Use: {% include '_rating.html' with value=trip.avg_rating %} #}
-{% if value %}<span class="rating"><b>★ {{ value|floatformat:1 }}</b></span>{% else %}<span class="rating">New driver</span>{% endif %}
+{# One rating partial for cards, detail page and my trips. Use: {% include '_rating.html' with value=trip.driver_rating count=trip.driver_review_count %} #}
+{% if value %}<span class="rating"><b>★ {{ value|floatformat:1 }}</b>{% if count %} ({{ count }}){% endif %}</span>{% else %}<span class="rating">New driver</span>{% endif %}
