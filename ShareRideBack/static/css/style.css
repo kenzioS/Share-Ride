@@ -186,6 +186,7 @@ a { color: inherit; }
 .earn { padding-top: 14px; border-top: 1px solid rgba(255,255,255,.2); }
 .earn strong { display: block; font-size: 28px; letter-spacing: -.5px; }
 .earn span { font-size: 14px; color: #c9d7ef; }
+.summary .note { margin: 0; color: #c9d7ef; }
 @media (max-width: 860px) { .offer { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } .actions { justify-content: flex-start; } }
 
@@ -210,3 +211,17 @@ a { color: inherit; }
 .error-page .code { font-size: 72px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: var(--asphalt); }
 .error-page h1 { margin: 0; font-size: 28px; }
 .error-page p { margin: 0 0 8px; max-width: 40ch; color: var(--muted); }
+
+/* Driver pages (Offer a ride, My trips) and ride detail */
+.actions form { display: inline-flex; margin: 0; }
+.card h2 { margin: 0 0 16px; font-size: 20px; letter-spacing: -.3px; }
+.card > .route { margin-bottom: 18px; }
+.card > .price { margin: 18px 0 4px; }
+.card > .note + .btn { margin-top: 12px; }
+aside.card .btn { align-self: flex-start; }
+.offer > .card { display: flex; flex-direction: column; }
+.offer > form.card { display: grid; }
+.offer > aside.card .form-grid { width: 100%; }
+.trip .price small { white-space: nowrap; }
+.trip .actions { align-items: center; }
+
