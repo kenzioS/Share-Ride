@@ -31,3 +31,10 @@ class TripOwnerMixin(DriverRequiredMixin):
             return False
         trip = self.get_object()
         return trip.driver_id == self.request.user.pk
+    
+    
+class PassengerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+     """Only logged-in users with the passenger role may use the view."""
+
+     def test_func(self) -> bool:
+        return self.request.user.is_passenger

@@ -72,6 +72,18 @@ class Trip(TimeStampedModel):
     def is_full(self) -> bool:
         return self.free_seats <= 0
 
+    @property
+    def is_bookable(self) -> bool:
+            """Open, not departed and not full: a passenger may still take a seat."""
+            return not self.is_cancelled and not self.is_past and not self.is_full
+    
+    @property
+    def occupancy_percent(self) -> int:
+            """How full the trip is (0-100). Used by the progress bar on My trips."""
+            if not self.total_seats:
+                return 0
+            return round(100 * self.booked_seats / self.total_seats)
+
     def clean(self):
         """Model-level validation. Forms and the admin call this automatically."""
         if self.from_city and self.to_city and self.from_city.strip().lower() == self.to_city.strip().lower():
