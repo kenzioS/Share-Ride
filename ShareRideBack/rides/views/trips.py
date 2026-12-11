@@ -1,0 +1,194 @@
+"""Pages for trips (Django templates).
+
+REQUEST FLOW:  URL  ->  view  ->  form / service  ->  model  ->  template.
+A view only decides WHAT to show or WHICH object to call. The rules themselves
+live in the forms (input rules), TripService / BookingService (business rules)
+and the models (data rules).
+"""
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views import View
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
+from django.views.generic.detail import SingleObjectMixin
+
+from rides.forms import BookingForm, TripFilterForm, TripForm
+from rides.mixins import DriverRequiredMixin, PassengerRequiredMixin, TripOwnerMixin
+from rides.models import Trip
+from rides.services import BookingService
+from rides.trip_service import TripService
+
+
+def upcoming_open_trips():
+    """Trips a passenger can still look at: not cancelled, not departed yet."""
+    return (
+        Trip.objects.with_rating()
+        .select_related("driver")
+        .filter(status=Trip.Status.OPEN, departure__gt=timezone.now())
+    )
+
+
+def show_errors(request, error: ValidationError):
+    """Show every message of a ValidationError as a red message on the page."""
+    for text in error.messages:
+        messages.error(request, text)
+
+
+class HomeView(TemplateView):
+    template_name = "home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["search_form"] = TripFilterForm()
+        context["upcoming_trips"] = upcoming_open_trips().order_by("departure")[:3]
+        return context
+
+
+class TripListView(ListView):
+    """Search, filter and sort. The search is sent with GET, so the URL can be shared."""
+
+    template_name = "trip_list.html"
+    context_object_name = "trips"
+
+    def get_queryset(self):
+        self.search_form = TripFilterForm(self.request.GET)
+        return self.search_form.apply(upcoming_open_trips())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["search_form"] = self.search_form  # keeps the values the user typed
+        context["result_count"] = len(context["trips"])
+        return context
+
+
+class TripDetailView(DetailView):
+    template_name = "trip_detail.html"
+    context_object_name = "trip"
+    queryset = Trip.objects.with_rating().select_related("driver")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user, trip = self.request.user, self.object
+        context["is_owner"] = user.is_authenticated and trip.driver_id == user.pk
+        context["can_book"] = user.is_authenticated and user.is_passenger and trip.is_bookable
+        context["booking_form"] = BookingForm()
+        return context
+
+
+class TripCreateView(DriverRequiredMixin, CreateView):
+    form_class = TripForm
+    template_name = "trip_form.html"
+
+    def form_valid(self, form):
+        form.instance.driver = self.request.user  # never taken from the page
+        response = super().form_valid(form)
+        messages.success(self.request, "Your ride is published.")
+        return response
+
+    def get_success_url(self):
+        return reverse("trip_detail", args=[self.object.pk])
+
+
+class TripUpdateView(TripOwnerMixin, UpdateView):
+    model = Trip
+    form_class = TripForm
+    template_name = "trip_form.html"
+
+    def _locked(self):
+        """A cancelled or departed trip cannot be edited any more."""
+        trip = self.get_object()
+        if trip.is_cancelled or trip.is_past:
+            messages.error(self.request, "A cancelled or finished ride cannot be edited.")
+            return redirect("trip_detail", pk=trip.pk)
+        return None
+
+    def get(self, request, *args, **kwargs):
+        return self._locked() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._locked() or super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Your ride is updated.")
+        return response
+
+    def get_success_url(self):
+        return reverse("trip_detail", args=[self.object.pk])
+
+
+class TripCancelView(TripOwnerMixin, SingleObjectMixin, View):
+    """POST only: cancel the trip together with its bookings."""
+
+    model = Trip
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        trip = self.get_object()
+        try:
+            cancelled = TripService.cancel(trip=trip, driver=request.user)
+        except ValidationError as error:
+            show_errors(request, error)
+        else:
+            messages.success(request, f"The ride is cancelled ({cancelled} booking(s) cancelled).")
+        return redirect("my_trips")
+
+
+class TripDeleteView(TripOwnerMixin, DeleteView):
+    """Asks for confirmation (GET), deletes on POST, but only if nobody booked."""
+
+    model = Trip
+    template_name = "trip_confirm_delete.html"
+    context_object_name = "trip"
+    success_url = reverse_lazy("my_trips")
+
+    def form_valid(self, form):
+        try:
+            TripService.delete(trip=self.object, driver=self.request.user)
+        except ValidationError as error:
+            show_errors(self.request, error)
+            return redirect("trip_detail", pk=self.object.pk)
+        messages.success(self.request, "The ride is deleted.")
+        return redirect(self.success_url)
+
+
+class MyTripsView(DriverRequiredMixin, TemplateView):
+    template_name = "my_trips.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        mine = self.request.user.trips.all()
+        now = timezone.now()
+        context["upcoming_trips"] = mine.filter(departure__gte=now).order_by("departure")
+        context["past_trips"] = mine.filter(departure__lt=now).order_by("-departure")
+        return context
+
+
+class TripBookView(PassengerRequiredMixin, View):
+    """POST only: the 'Confirm booking' button on the trip page.
+
+    The rules are in BookingService, shared with the JSON API.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        trip = get_object_or_404(Trip, pk=pk)
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            try:
+                booking = BookingService.book(
+                    trip=trip, passenger=request.user, seats=form.cleaned_data["seats"]
+                )
+            except ValidationError as error:
+                show_errors(request, error)
+            else:
+                messages.success(
+                    request,
+                    f"Booked {booking.seats} seat(s) on {trip.route}. Total: {booking.total_price:.0f} KGS.",
+                )
+        else:
+            messages.error(request, "Please enter a whole number of seats, 1 or more.")
+        return redirect("trip_detail", pk=trip.pk)
