@@ -5,6 +5,17 @@ from .bookings import (
     ReviewCreateView,
     TripReviewListView,
 )
+from .trips import (
+    HomeView,
+    MyTripsView,
+    TripBookView,
+    TripCancelView,
+    TripCreateView,
+    TripDeleteView,
+    TripDetailView,
+    TripListView,
+    TripUpdateView,
+)
 
 __all__ = [
     "BookingCancelView",
@@ -12,4 +23,13 @@ __all__ = [
     "BookingListView",
     "ReviewCreateView",
     "TripReviewListView",
+    "HomeView",
+    "MyTripsView",
+    "TripBookView",
+    "TripCancelView",
+    "TripCreateView",
+    "TripDeleteView",
+    "TripDetailView",
+    "TripListView",
+    "TripUpdateView"
 ]
