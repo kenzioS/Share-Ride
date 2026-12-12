@@ -22,7 +22,10 @@
   </div>
 
   <section class="section" aria-labelledby="up-title">
-    <div class="section-head"><h2 id="up-title">Upcoming rides</h2></div>
+    <div class="section-head">
+      <h2 id="up-title">Upcoming rides</h2>
+      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">See all rides</a>
+    </div>
     <div class="trips">
       {% for trip in upcoming_trips %}
         {% include '_trip_card.html' with trip=trip %}
