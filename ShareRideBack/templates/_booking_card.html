@@ -1,0 +1,33 @@
+{# A passenger's booking, used on the My bookings page. #}
+<article class="trip">
+  <div class="trip-when">{{ booking.trip.departure|date:"D, j M Y" }}</div>
+  <div class="route">
+    <div class="stop"><strong>{{ booking.trip.departure|date:"H:i" }}</strong><span>{{ booking.trip.from_city }}</span></div>
+    <div class="lane" aria-hidden="true"></div>
+    <div class="stop end"><strong>{{ booking.trip.to_city }}</strong><span>Destination</span></div>
+  </div>
+  <div class="trip-meta">
+    <span class="avatar" aria-hidden="true">{{ booking.trip.driver.first_name|default:booking.trip.driver.username|first|upper }}</span>
+    <span class="driver">{{ booking.trip.driver }}</span>
+    {% if booking.status == 'cancelled' or booking.trip.is_cancelled %}
+      <span class="badge off">Cancelled</span>
+    {% elif booking.trip.is_past %}
+      <span class="badge off">Completed</span>
+    {% else %}
+      <span class="badge">Confirmed</span>
+    {% endif %}
+    <span class="rating">{{ booking.seats }} seat{{ booking.seats|pluralize }}{% if booking.seats >= 3 %} (10% group discount){% endif %}</span>
+  </div>
+  <div class="trip-side">
+    <div class="price">{{ booking.total_price|floatformat:"0" }} сом <small>total</small></div>
+    <div class="actions">
+      <a class="btn btn-outline btn-sm" href="{% url 'trip_detail' booking.trip.pk %}">View ride</a>
+      {% if booking.status == 'confirmed' and not booking.trip.is_past and not booking.trip.is_cancelled %}
+        <form method="post" action="{% url 'booking_cancel' booking.pk %}" data-confirm="Cancel this booking? Your seats will be released.">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Cancel booking</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>

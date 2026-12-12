@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<main class="wrap page-body">
+  <div class="page-head">
+    <div>
+      <h1>My bookings</h1>
+      <p>Seats you booked as a passenger.</p>
+    </div>
+    <a class="btn btn-lane" href="{% url 'trip_list' %}">Find a ride</a>
+  </div>
+
+  <div class="tabs" role="tablist" data-tabs>
+    <button type="button" role="tab" aria-selected="true" data-tab="upcoming">Upcoming</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="past">Past</button>
+  </div>
+
+  <section data-tab-panel="upcoming" aria-label="Upcoming bookings">
+    <div class="trips">
+      {% for booking in upcoming_bookings %}
+        {% include '_booking_card.html' with booking=booking %}
+      {% empty %}
+        <div class="empty">
+          <strong>No upcoming bookings</strong>
+          Find a ride and book your first seat.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section data-tab-panel="past" aria-label="Past bookings" hidden>
+    <div class="trips">
+      {% for booking in past_bookings %}
+        {% include '_booking_card.html' with booking=booking %}
+      {% empty %}
+        <div class="empty">
+          <strong>No past bookings yet</strong>
+          Bookings move here after the ride has departed.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}
