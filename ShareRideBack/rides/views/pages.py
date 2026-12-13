@@ -16,7 +16,8 @@ from django.views.generic import CreateView, TemplateView
 from rides.forms import BookingForm, TripFilterForm, TripForm
 from rides.mixins import DriverRequiredMixin
 from rides.models import Booking, Trip
-from rides.services import BookingService, TripService
+from rides.services import BookingService
+from rides.trip_service import TripService
 
 
 def open_trips():

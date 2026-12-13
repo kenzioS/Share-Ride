@@ -5,6 +5,7 @@ The JSON API is in rides/urls/__init__.py and is mounted under /api/.
 from django.urls import path
 
 from rides import views
+from rides.views.pages import BookingCancelPageView, MyBookingsView
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
@@ -16,4 +17,6 @@ urlpatterns = [
     path("trips/<int:pk>/delete/", views.TripDeleteView.as_view(), name="trip_delete"),
     path("trips/<int:pk>/cancel/", views.TripCancelView.as_view(), name="trip_cancel"),
     path("trips/<int:pk>/book/", views.TripBookView.as_view(), name="trip_book"),
+    path("bookings/mine/", MyBookingsView.as_view(), name="my_bookings"),
+    path("bookings/<int:pk>/cancel/", BookingCancelPageView.as_view(), name="booking_cancel"),
 ]
