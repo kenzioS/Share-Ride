@@ -1,0 +1,14 @@
+{# The newest reviews of the trip's driver. Include it on the trip page:  {% include "rides/_latest_reviews.html" %}  #}
+{# Needs the context variable `latest_reviews` (from Review.objects.latest_for_driver(driver)). #}
+<section class="card latest-reviews">
+  <h2>Reviews of {{ trip.driver.username }}</h2>
+  {% for review in latest_reviews %}
+    <div class="review">
+      <strong class="rating" aria-label="{{ review.rating }} out of 5">★ {{ review.rating }}</strong>
+      <span class="muted">by {{ review.passenger.username }} &middot; {{ review.created_at|date:"d M Y" }}</span>
+      {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">No reviews yet.</p>
+  {% endfor %}
+</section>

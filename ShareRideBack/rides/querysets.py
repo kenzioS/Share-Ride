@@ -7,7 +7,8 @@ Because each method returns a queryset, they can be chained:
     Trip.objects.search(from_city="bishkek").sorted_by("cheapest")
 """
 from django.db import models
-from django.db.models import Avg, Count, F
+from django.db.models import Avg, Count, F, IntegerField, OuterRef, Subquery, Sum
+from django.db.models.functions import Coalesce
 
 # One place that defines every sort option: key -> (label for the user, database ordering).
 # The filter form builds its drop-down from this, so a new option is added here only.
@@ -21,13 +22,43 @@ TRIP_SORTING = {
 
 class TripQuerySet(models.QuerySet):
     def with_rating(self):
-        #Add driver_rating (average, or None) and driver_review_count to every trip
+        """Add driver_rating (average, or None) and driver_review_count to every trip.
+
+        The rating is CALCULATED from reviews, never stored, so it is always up to date.
+        Path: trip -> driver -> all of that driver's trips -> bookings -> review.
+        Safe to call twice: the second call changes nothing.
+        """
         if "driver_rating" in self.query.annotations:
             return self
         return self.annotate(
             driver_rating=Avg("driver__trips__bookings__review__rating"),
             driver_review_count=Count("driver__trips__bookings__review", distinct=True),
         )
+
+    def with_seats(self):
+        """Add the number of booked seats to every trip, inside the SAME query.
+
+        Without this, each trip card asks the database "how many seats are booked?" separately:
+        20 trips = 21 queries. With it, the answer arrives together with the trips.
+        A subquery is used (not a join) so the number cannot be multiplied by the rating's joins.
+        The number is a snapshot from the moment the list was loaded: use it to DISPLAY lists.
+        """
+        if "booked_seats_annotated" in self.query.annotations:
+            return self
+        from rides.models import Booking  # imported here because models.py imports this file
+
+        confirmed = (
+            Booking.objects.filter(trip=OuterRef("pk"), status=Booking.Status.CONFIRMED)
+            .order_by()
+            .values("trip")
+            .annotate(total=Sum("seats"))
+            .values("total")
+        )
+        return self.annotate(booked_seats_annotated=Coalesce(Subquery(confirmed, output_field=IntegerField()), 0))
+
+    def for_list(self):
+        """Everything a trip list page needs in ONE query: the driver, the rating and the booked seats."""
+        return self.select_related("driver").with_rating().with_seats()
 
     def search(self, from_city="", to_city="", date=None):
         """Filter by departure city, destination city and/or day.
@@ -58,3 +89,19 @@ class TripQuerySet(models.QuerySet):
         needle = text.casefold()
         matching = [pk for pk, value in self.order_by().values_list("pk", field) if needle in value.casefold()]
         return self.filter(pk__in=matching)
+
+
+class BookingQuerySet(models.QuerySet):
+    def for_list(self):
+        """For the 'my bookings' page: the trip, its driver and the review arrive in the same query."""
+        return self.select_related("trip__driver", "review")
+
+
+class ReviewQuerySet(models.QuerySet):
+    def for_driver(self, driver):
+        """Every review a driver has received, whichever of their trips it belongs to."""
+        return self.filter(booking__trip__driver=driver)
+
+    def latest_for_driver(self, driver, limit=5):
+        """The newest reviews of a driver, with the reviewer's name loaded in the same query."""
+        return self.for_driver(driver).select_related("booking__passenger").order_by("-created_at", "-id")[:limit]
