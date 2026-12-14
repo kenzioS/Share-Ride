@@ -8,11 +8,19 @@ Every method raises django.core.exceptions.ValidationError when a rule is
 broken. Field-keyed messages are used where possible, so callers can show the
 error next to the right input.
 """
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
 from rides.models import Booking, Review, Trip
+
+# One passenger booking a group of seats pays 10% less for the whole booking.
+GROUP_MIN_SEATS = 3
+GROUP_DISCOUNT = Decimal("0.10")
+GROUP_PRICING_PLAN = "Group discount"
+STANDARD_PRICING_PLAN = "Standard price"
 
 
 class BookingService:
@@ -57,12 +65,18 @@ class BookingService:
                     {"seats": f"Only {free_seats} seat(s) are still available."}
                 )
 
+            total_price = trip.price_per_seat * seats
+            pricing_plan = STANDARD_PRICING_PLAN
+            if seats >= GROUP_MIN_SEATS:
+                total_price = (total_price * (1 - GROUP_DISCOUNT)).quantize(Decimal("0.01"))
+                pricing_plan = GROUP_PRICING_PLAN
+
             return Booking.objects.create(
                 trip=trip,
                 passenger=passenger,
                 seats=seats,
-                total_price=trip.price_per_seat * seats,
-                pricing_plan="Standard price",
+                total_price=total_price,
+                pricing_plan=pricing_plan,
             )
 
     @staticmethod

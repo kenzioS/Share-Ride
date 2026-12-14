@@ -48,6 +48,17 @@ class BookingApiTests(TestCase):
         self.assertFalse(body["can_review"])
         self.assertEqual(self.trip.free_seats, 2)
 
+    def test_three_seats_are_returned_with_the_group_discount(self):
+        self.client.force_login(self.passenger)
+        response = self.post_json(
+            reverse("rides:booking-create", args=[self.trip.pk]), {"seats": 3}
+        )
+
+        self.assertEqual(response.status_code, 201)
+        body = response.json()["booking"]
+        self.assertEqual(body["total_price"], "1350.00")
+        self.assertEqual(body["pricing_plan"], "Group discount")
+
     def test_form_encoded_body_also_works(self):
         self.client.force_login(self.passenger)
         response = self.client.post(

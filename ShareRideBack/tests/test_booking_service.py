@@ -24,7 +24,23 @@ class BookingServiceTests(TestCase):
         self.assertEqual(booking.status, Booking.Status.CONFIRMED)
         self.assertEqual(booking.seats, 2)
         self.assertEqual(booking.total_price, Decimal("1000.00"))
+        self.assertEqual(booking.pricing_plan, "Standard price")
         self.assertEqual(self.trip.free_seats, 2)
+
+    def test_booking_three_seats_applies_the_ten_percent_group_discount(self):
+        trip = make_trip(self.driver, total_seats=3, price_per_seat=Decimal("500.00"))
+
+        booking = BookingService.book(trip=trip, passenger=self.passenger, seats=3)
+
+        self.assertEqual(booking.seats, 3)
+        self.assertEqual(booking.total_price, Decimal("1350.00"))  # 1500 - 10%
+        self.assertEqual(booking.pricing_plan, "Group discount")
+
+    def test_four_seats_also_get_the_group_discount(self):
+        booking = BookingService.book(trip=self.trip, passenger=self.passenger, seats=4)
+
+        self.assertEqual(booking.total_price, Decimal("1800.00"))  # 2000 - 10%
+        self.assertEqual(booking.pricing_plan, "Group discount")
 
     def test_driver_cannot_book_a_seat_on_their_own_trip(self):
         with self.assertRaisesMessage(ValidationError, "own trip"):

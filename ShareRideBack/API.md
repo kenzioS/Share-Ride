@@ -24,6 +24,7 @@ All endpoints are under `/api/`.
 - A passenger has at most one confirmed booking per trip; after cancelling they
   may book again.
 - A booking can be cancelled only before departure and only once.
+- One passenger booking 3 or more seats at once gets a 10% discount on the whole booking (`pricing_plan` becomes `Group discount`).
 - A ride can be reviewed only after it has finished, only by the passenger who
   booked it, and only once.
 
