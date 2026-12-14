@@ -73,7 +73,8 @@ class TripModelTests(TestCase):
     def test_validators_reject_nonsense_values(self):
         driver = make_user()
         for field, value in [("total_seats", 0), ("total_seats", 9), ("price_per_seat", Decimal("0"))]:
-            values = {"driver": driver, "from_city": "A", "to_city": "B", "departure": timezone.now() + timedelta(days=1),
+            values = {"driver": driver, "from_city": "A", "to_city": "B", "car_brand": "Toyota Camry",
+                      "departure": timezone.now() + timedelta(days=1),
                       "price_per_seat": Decimal("500"), "total_seats": 4, field: value}
             with self.subTest(field=field, value=value):
                 with self.assertRaises(ValidationError) as caught:

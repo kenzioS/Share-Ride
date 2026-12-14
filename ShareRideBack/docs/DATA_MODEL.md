@@ -37,6 +37,7 @@ erDiagram
         int driver FK
         string from_city
         string to_city
+        string car_brand
         datetime departure
         decimal price_per_seat
         int total_seats
@@ -108,6 +109,7 @@ A trip offered by a driver. One row is one note on the bulletin board.
 | `driver` | ForeignKey to User | yes |  | FK | Who offers the trip. |
 | `from_city` | CharField(100) | yes |  |  |  |
 | `to_city` | CharField(100) | yes |  |  |  |
+| `car_brand` | CharField(50) | yes |  |  | The make and model the driver will come in, for example `Toyota Camry`. |
 | `departure` | DateTimeField | yes |  |  | One date-and-time column (not two), so 'has it already left?' is a single comparison. |
 | `price_per_seat` | DecimalField(8,2) | yes |  |  | KGS per seat, 2 decimals. |
 | `total_seats` | PositiveSmallIntegerField | yes |  |  | Seats the driver offers (1 to 8). Free seats are calculated, not stored. |

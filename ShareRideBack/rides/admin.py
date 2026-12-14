@@ -19,9 +19,9 @@ class BookingInline(admin.TabularInline):
 
 @admin.register(Trip)
 class TripAdmin(admin.ModelAdmin):
-    list_display = ("route", "departure", "price_per_seat", "free_seats_display", "total_seats", "driver", "status")
-    list_filter = ("status", "from_city", "to_city")
-    search_fields = ("from_city", "to_city", "driver__username")
+    list_display = ("route", "car_brand", "departure", "price_per_seat", "free_seats_display", "total_seats", "driver", "status")
+    list_filter = ("status", "from_city", "to_city", "car_brand")
+    search_fields = ("from_city", "to_city", "car_brand", "driver__username")
     date_hierarchy = "departure"
     inlines = [BookingInline]
 

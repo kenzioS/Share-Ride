@@ -24,7 +24,7 @@ class TripForm(forms.ModelForm):
 
     class Meta:
         model = Trip
-        fields = ["from_city", "to_city", "departure", "price_per_seat", "total_seats"]
+        fields = ["from_city", "to_city", "car_brand", "departure", "price_per_seat", "total_seats"]
         widgets = {
             "total_seats": forms.NumberInput(attrs={"min": 1, "max": 8}),
             "price_per_seat": forms.NumberInput(attrs={"min": 0.01, "step": "0.01"}),
@@ -35,6 +35,9 @@ class TripForm(forms.ModelForm):
 
     def clean_to_city(self):
         return self.cleaned_data["to_city"].strip()
+
+    def clean_car_brand(self):
+        return self.cleaned_data["car_brand"].strip()
 
     def clean_departure(self):
         departure = self.cleaned_data["departure"]

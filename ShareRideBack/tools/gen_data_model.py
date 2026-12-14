@@ -37,6 +37,7 @@ COLUMN_NOTES = {
     "accounts.User.phone": "Optional. A driver sees it for the passengers who booked.",
     "accounts.User.password": "Stored as a hash, never as readable text.",
     "rides.Trip.driver": "Who offers the trip.",
+    "rides.Trip.car_brand": "The make and model the driver will come in, for example `Toyota Camry`.",
     "rides.Trip.departure": "One date-and-time column (not two), so 'has it already left?' is a single comparison.",
     "rides.Trip.price_per_seat": "KGS per seat, 2 decimals.",
     "rides.Trip.total_seats": "Seats the driver offers (1 to 8). Free seats are calculated, not stored.",

@@ -21,13 +21,13 @@ ADMIN_USERNAME, ADMIN_PASSWORD = "admin", "admin12345"
 DRIVERS = {"aibek": "+996 700 111 222", "nurlan": "+996 555 333 444"}
 PASSENGERS = {"aigerim": "+996 700 555 666", "bektur": "+996 777 888 999", "cholpon": "+996 500 123 456"}
 
-# (driver, from, to, days from today, hour, minute, price per seat, seats)
+# (driver, from, to, car brand, days from today, hour, minute, price per seat, seats)
 UPCOMING_TRIPS = [
-    ("aibek", "Bishkek", "Cholpon-Ata", 1, 9, 0, 500, 4),
-    ("aibek", "Bishkek", "Karakol", 3, 7, 30, 900, 3),
-    ("nurlan", "Bishkek", "Naryn", 2, 8, 0, 700, 4),
-    ("nurlan", "Osh", "Jalal-Abad", 4, 10, 0, 250, 3),
-    ("aibek", "Bishkek", "Talas", 6, 6, 0, 600, 4),
+    ("aibek", "Bishkek", "Cholpon-Ata", "Toyota Camry", 1, 9, 0, 500, 4),
+    ("aibek", "Bishkek", "Karakol", "Toyota Camry", 3, 7, 30, 900, 3),
+    ("nurlan", "Bishkek", "Naryn", "Honda CR-V", 2, 8, 0, 700, 4),
+    ("nurlan", "Osh", "Jalal-Abad", "Honda CR-V", 4, 10, 0, 250, 3),
+    ("aibek", "Bishkek", "Talas", "Toyota Camry", 6, 6, 0, 600, 4),
 ]
 
 # (index in UPCOMING_TRIPS, passenger, seats, status)
@@ -42,14 +42,14 @@ UPCOMING_BOOKINGS = [
 ]
 
 # Past trips whose passengers left a review, so driver ratings are visible.
-# (driver, from, to, days ago, hour, price, seats, [(passenger, seats, stars, comment), ...])
+# (driver, from, to, car brand, days ago, hour, price, seats, [(passenger, seats, stars, comment), ...])
 PAST_TRIPS = [
-    ("aibek", "Bishkek", "Cholpon-Ata", 10, 9, 500, 4, [
+    ("aibek", "Bishkek", "Cholpon-Ata", "Toyota Camry", 10, 9, 500, 4, [
         ("aigerim", 1, 5, "Punctual and very friendly."),
         ("bektur", 2, 5, "Clean car, safe driving."),
         ("cholpon", 1, 4, "Good trip, a little late leaving."),
     ]),
-    ("nurlan", "Bishkek", "Osh", 7, 6, 1500, 3, [
+    ("nurlan", "Bishkek", "Osh", "Honda CR-V", 7, 6, 1500, 3, [
         ("aigerim", 1, 4, "Long ride but comfortable."),
         ("bektur", 1, 3, "OK, the music was too loud."),
     ]),
@@ -116,9 +116,9 @@ class Command(BaseCommand):
         return users
 
     def _create_past_trips_with_reviews(self, users):
-        for driver, from_city, to_city, days_ago, hour, price, seats, reviews in PAST_TRIPS:
+        for driver, from_city, to_city, car_brand, days_ago, hour, price, seats, reviews in PAST_TRIPS:
             trip = Trip.objects.create(
-                driver=users[driver], from_city=from_city, to_city=to_city,
+                driver=users[driver], from_city=from_city, to_city=to_city, car_brand=car_brand,
                 departure=at(-days_ago, hour), price_per_seat=price, total_seats=seats,
             )
             for passenger, booked, stars, comment in reviews:
@@ -127,10 +127,10 @@ class Command(BaseCommand):
     def _create_upcoming_trips_with_bookings(self, users):
         trips = [
             Trip.objects.create(
-                driver=users[driver], from_city=from_city, to_city=to_city,
+                driver=users[driver], from_city=from_city, to_city=to_city, car_brand=car_brand,
                 departure=at(days, hour, minute), price_per_seat=price, total_seats=seats,
             )
-            for driver, from_city, to_city, days, hour, minute, price, seats in UPCOMING_TRIPS
+            for driver, from_city, to_city, car_brand, days, hour, minute, price, seats in UPCOMING_TRIPS
         ]
         for index, passenger, seats, status in UPCOMING_BOOKINGS:
             book(trips[index], users[passenger], seats, status)

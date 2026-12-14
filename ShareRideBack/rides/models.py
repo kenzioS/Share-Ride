@@ -26,6 +26,7 @@ class Trip(TimeStampedModel):
     )
     from_city = models.CharField(max_length=100)
     to_city = models.CharField(max_length=100)
+    car_brand = models.CharField("Car brand", max_length=50)
     departure = models.DateTimeField(help_text="Date and time the trip starts")
     price_per_seat = models.DecimalField(
         "Price per seat (KGS)", max_digits=8, decimal_places=2, validators=[MinValueValidator(0.01)]

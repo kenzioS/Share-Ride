@@ -21,6 +21,7 @@ class OfferRidePageTests(TestCase):
         values = {
             "from_city": "Bishkek",
             "to_city": "Osh",
+            "car_brand": "Toyota Camry",
             "departure": when.strftime(DATETIME_LOCAL),
             "price_per_seat": "800",
             "total_seats": "3",

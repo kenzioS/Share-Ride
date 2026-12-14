@@ -34,6 +34,7 @@ def booking_to_dict(booking: Booking) -> dict:
             "id": trip.pk,
             "from_city": trip.from_city,
             "to_city": trip.to_city,
+            "car_brand": trip.car_brand,
             "route": trip.route,
             "departure": iso(trip.departure),
             "price_per_seat": str(trip.price_per_seat),

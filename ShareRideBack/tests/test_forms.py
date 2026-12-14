@@ -15,6 +15,7 @@ def trip_data(**overrides):
     data = {
         "from_city": "Bishkek",
         "to_city": "Osh",
+        "car_brand": "Toyota Camry",
         "departure": when.strftime(DATETIME_LOCAL),
         "price_per_seat": "800",
         "total_seats": "3",
@@ -54,6 +55,12 @@ class TripFormTests(TestCase):
         form = TripForm(trip_data(from_city=""))
         self.assertFalse(form.is_valid())
         self.assertIn("from_city", form.errors)
+
+    def test_car_brand_is_required_and_spaces_are_removed(self):
+        self.assertFalse(TripForm(trip_data(car_brand="   ")).is_valid())
+        form = TripForm(trip_data(car_brand="  Toyota Camry "))
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["car_brand"], "Toyota Camry")
 
     def test_bad_numbers_are_rejected_not_crashing(self):
         for field, value in [

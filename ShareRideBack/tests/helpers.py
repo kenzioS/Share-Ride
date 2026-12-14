@@ -19,6 +19,7 @@ def make_trip(driver=None, **overrides):
     values = {
         "from_city": "Bishkek",
         "to_city": "Cholpon-Ata",
+        "car_brand": "Toyota Camry",
         "departure": timezone.now() + timedelta(days=2),
         "price_per_seat": Decimal("500.00"),
         "total_seats": 4,
