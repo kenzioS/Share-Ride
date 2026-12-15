@@ -12,3 +12,16 @@ class RegisterForm(UserCreationForm):
         widgets = {
             "role": forms.RadioSelect,
         }
+
+
+class ProfileForm(forms.ModelForm):
+    #Edit the fields a user is allowed to change on their own profile.
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "email", "phone")
+        widgets = {
+            "first_name": forms.TextInput(attrs={"placeholder": "First name"}),
+            "last_name": forms.TextInput(attrs={"placeholder": "Last name"}),
+            "email": forms.EmailInput(attrs={"placeholder": "you@example.com"}),
+            "phone": forms.TextInput(attrs={"placeholder": "+996 …"}),
+        }

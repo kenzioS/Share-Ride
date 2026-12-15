@@ -16,7 +16,7 @@ from django.views.generic.detail import SingleObjectMixin
 
 from rides.forms import BookingForm, TripFilterForm, TripForm
 from rides.mixins import DriverRequiredMixin, PassengerRequiredMixin, TripOwnerMixin
-from rides.models import Trip
+from rides.models import Review, Trip
 from rides.services import BookingService
 from rides.trip_service import TripService
 
@@ -41,8 +41,24 @@ class HomeView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["search_form"] = TripFilterForm()
-        context["upcoming_trips"] = upcoming_open_trips().order_by("departure")[:3]
+        context["search_form"] = TripFilterForm(self.request.GET or None)
+        context["upcoming_trips"] = list(
+            upcoming_open_trips().order_by("departure")[:6]
+        )
+        context["popular_routes"] = [
+            {"from": "Bishkek", "to": "Osh"},
+            {"from": "Bishkek", "to": "Karakol"},
+            {"from": "Bishkek", "to": "Jalal-Abad"},
+            {"from": "Osh", "to": "Bishkek"},
+            {"from": "Bishkek", "to": "Naryn"},
+            {"from": "Karakol", "to": "Bishkek"},
+        ]
+        context["latest_reviews"] = list(
+            Review.objects.select_related(
+                "booking__passenger",
+                "booking__trip",
+            ).order_by("-created_at", "-id")[:6]
+        )
         return context
 
 
