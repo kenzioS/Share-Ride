@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+{% url 'accounts:profile_edit' as profile_edit_url %}
+{% url 'my_trips' as my_trips_url %}
+{% url 'my_bookings' as my_bookings_url %}
+{% url 'trip_create' as trip_create_url %}
+{% url 'trip_list' as trip_list_url %}
+
+<section class="hero hero-compact">
+  <div class="wrap">
+    <h1>{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+    <p>
+      {{ role_label }}
+      {% if profile_user.email %} · {{ profile_user.email }}{% endif %}
+      {% if profile_user.phone %} · {{ profile_user.phone }}{% endif %}
+    </p>
+  </div>
+</section>
+
+<main class="wrap profile-page">
+  <div class="section-head">
+    <h2>Your account</h2>
+    <a class="btn btn-outline btn-sm" href="{{ profile_edit_url }}">Edit profile</a>
+  </div>
+
+  <div class="trust profile-stats">
+    {% if profile_user.is_driver %}
+      <div>
+        <h3>{{ trips_count }}</h3>
+        <p>Rides offered</p>
+      </div>
+      <div>
+        <h3>{{ open_trips_count }}</h3>
+        <p>Open right now</p>
+      </div>
+      <div>
+        <h3>
+          {% if driver_rating %}★ {{ driver_rating|floatformat:1 }}{% else %}—{% endif %}
+        </h3>
+        <p>
+          {% if driver_review_count %}{{ driver_review_count }} review{{ driver_review_count|pluralize }}{% else %}No reviews yet{% endif %}
+        </p>
+      </div>
+    {% else %}
+      <div>
+        <h3>{{ bookings_count }}</h3>
+        <p>Total bookings</p>
+      </div>
+      <div>
+        <h3>{{ confirmed_bookings_count }}</h3>
+        <p>Confirmed</p>
+      </div>
+      <div>
+        <h3>{{ profile_user.date_joined|date:"M Y" }}</h3>
+        <p>Member since</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="profile-grid">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="profile-dl">
+        <div><dt>Username</dt><dd>{{ profile_user.username }}</dd></div>
+        <div><dt>Full name</dt><dd>{{ profile_user.get_full_name|default:"Not set" }}</dd></div>
+        <div><dt>Email</dt><dd>{{ profile_user.email|default:"Not set" }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ profile_user.phone|default:"Not set" }}</dd></div>
+        <div><dt>Role</dt><dd>{{ role_label }}</dd></div>
+        <div><dt>Joined</dt><dd>{{ profile_user.date_joined|date:"j M Y" }}</dd></div>
+      </dl>
+      <a class="btn btn-lane" href="{{ profile_edit_url }}">Edit profile</a>
+    </section>
+
+    <section class="card">
+      <h2>Quick actions</h2>
+      <div class="profile-actions">
+        {% if profile_user.is_driver %}
+          <a class="btn btn-lane" href="{{ trip_create_url }}">Offer a ride</a>
+          <a class="btn btn-outline" href="{{ my_trips_url }}">My trips</a>
+        {% else %}
+          <a class="btn btn-lane" href="{{ trip_list_url }}">Find a ride</a>
+          <a class="btn btn-outline" href="{{ my_bookings_url }}">My bookings</a>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  {% if profile_user.is_driver %}
+    <section class="section" aria-labelledby="recent-trips-title">
+      <div class="section-head">
+        <h2 id="recent-trips-title">Recent rides</h2>
+        <a class="btn btn-outline btn-sm" href="{{ my_trips_url }}">All my trips</a>
+      </div>
+      <div class="trips">
+        {% for trip in recent_trips %}
+          {% include '_driver_trip_card.html' with trip=trip %}
+        {% empty %}
+          <div class="empty"><strong>No rides yet</strong>Offer your first ride to start sharing costs.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if latest_reviews %}
+    <section class="section" aria-labelledby="reviews-title">
+      <div class="section-head">
+        <h2 id="reviews-title">Latest reviews</h2>
+      </div>
+      <div class="profile-reviews">
+        {% for review in latest_reviews %}
+          <article class="card">
+            {% include '_rating.html' with value=review.rating %}
+            <p class="review-comment">{% if review.comment %}{{ review.comment }}{% else %}<span class="muted">No comment</span>{% endif %}</p>
+            <p class="review-meta">
+              {{ review.booking.passenger.get_full_name|default:review.booking.passenger.username }}
+              · {{ review.created_at|date:"j M Y" }}
+            </p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  {% else %}
+    <section class="section" aria-labelledby="recent-bookings-title">
+      <div class="section-head">
+        <h2 id="recent-bookings-title">Recent bookings</h2>
+        <a class="btn btn-outline btn-sm" href="{{ my_bookings_url }}">All bookings</a>
+      </div>
+      <div class="trips">
+        {% for booking in recent_bookings %}
+          {% include '_booking_card.html' with booking=booking %}
+        {% empty %}
+          <div class="empty"><strong>No bookings yet</strong>Search for a ride and book a seat.</div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</main>
+{% endblock %}
