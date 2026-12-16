@@ -1,4 +1,6 @@
 import os
+import sys
+
 """
 Django settings for config project.
 
@@ -127,3 +129,11 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 AUTH_USER_MODEL = "accounts.User"
+
+# Notifications (see rides/notifications.py). Change with the NOTIFIER environment
+# variable, e.g. NOTIFIER=rides.notifications.EmailNotifier. Tests stay quiet.
+NOTIFIER = os.environ.get("NOTIFIER") or (
+    "rides.notifications.NullNotifier"
+    if sys.argv[1:2] == ["test"]
+    else "rides.notifications.ConsoleNotifier"
+)
