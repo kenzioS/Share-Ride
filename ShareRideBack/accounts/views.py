@@ -3,27 +3,60 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from rides.models import Booking, Review, Trip
 
 from .forms import ProfileForm, RegisterForm
+from .models import User
 
 
 def register(request):
+    preset_role = request.GET.get("role") or request.POST.get("role")
+    if preset_role not in (User.Role.DRIVER, User.Role.PASSENGER):
+        preset_role = User.Role.PASSENGER
+
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()
+            user = form.save(commit=False)
+            user.role = preset_role
+            user.save()
             login(request, user)
-            return redirect("/")
+            if user.is_driver:
+                return redirect("trip_create")
+            return redirect("trip_list")
     else:
         form = RegisterForm()
-    return render(request, "registration/register.html", {"form": form})
+
+    return render(
+        request,
+        "registration/register.html",
+        {"form": form, "preset_role": preset_role},
+    )
+
+
+@login_required
+@require_POST
+def set_role(request):
+    role = request.POST.get("role")
+    if role not in (User.Role.DRIVER, User.Role.PASSENGER):
+        messages.error(request, "Invalid role.")
+        return redirect("home")
+
+    request.user.role = role
+    request.user.save(update_fields=["role"])
+
+    if role == User.Role.DRIVER:
+        messages.success(request, "You are in driver mode.")
+        return redirect("trip_create")
+
+    messages.success(request, "You are in passenger mode.")
+    return redirect("trip_list")
 
 
 @login_required
 def profile(request):
-    #Show the current user's profile, stats and recent activity.
     user = request.user
     context = {
         "profile_user": user,
@@ -63,7 +96,6 @@ def profile(request):
 
 @login_required
 def profile_edit(request):
-    #Edit name, email and phone. Role cannot be changed here.
     user = request.user
     if request.method == "POST":
         form = ProfileForm(request.POST, instance=user)

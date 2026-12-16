@@ -1,28 +1,29 @@
 {% extends 'base.html' %}
-{% block title %}Home{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Home" %}{% endblock %}
 {% block content %}
 {% url 'trip_list' as trip_list_url %}
 {% url 'trip_create' as trip_create_url %}
 {% url 'accounts:register' as register_url %}
+{% url 'accounts:login' as login_url %}
 {% url 'my_trips' as my_trips_url %}
 {% url 'my_bookings' as my_bookings_url %}
 {% url 'accounts:profile' as profile_url %}
 
+{% if user.is_authenticated %}
+
 <section class="hero">
   <div class="wrap">
-    {% if user.is_authenticated %}
-      <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
-      <p>
-        {% if user.is_driver %}
-          Post a ride with empty seats, or search for passengers going your way.
-        {% else %}
-          Search rides between cities and book a seat with a rated driver.
-        {% endif %}
-      </p>
-    {% else %}
-      <h1>Shared rides between cities in Kyrgyzstan</h1>
-      <p>Book a seat on a trip that is already leaving, or offer your empty seats and split the cost of the road.</p>
-    {% endif %}
+    <h1>
+      {% blocktrans with name=user.first_name|default:user.username %}Welcome back, {{ name }}{% endblocktrans %}
+    </h1>
+    <p>
+      {% if user.is_driver %}
+        {% trans "Post a ride with empty seats, or search for passengers going your way." %}
+      {% else %}
+        {% trans "Search rides between cities and book a seat with a rated driver." %}
+      {% endif %}
+    </p>
   </div>
 </section>
 
@@ -31,90 +32,73 @@
     {% for field in search_form %}
       <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
     {% endfor %}
-    <button type="submit" class="btn btn-lane">Search rides</button>
+    <button type="submit" class="btn btn-lane">{% trans "Search rides" %}</button>
   </form>
 
   <section class="section home-cta" aria-label="Get started">
     <div class="home-cta-grid">
-      {% if user.is_authenticated %}
-        {% if user.is_driver %}
-          <article class="card">
-            <h2>Offer a ride</h2>
-            <p class="muted">Share empty seats on your next trip and split fuel costs.</p>
-            <a class="btn btn-lane" href="{{ trip_create_url }}">Post a ride</a>
-          </article>
-          <article class="card">
-            <h2>Your trips</h2>
-            <p class="muted">See who booked, edit details, or cancel before departure.</p>
-            <a class="btn btn-outline" href="{{ my_trips_url }}">My trips</a>
-          </article>
-        {% else %}
-          <article class="card">
-            <h2>Find a ride</h2>
-            <p class="muted">Browse open trips and book one or more seats.</p>
-            <a class="btn btn-lane" href="{{ trip_list_url }}">Browse rides</a>
-          </article>
-          <article class="card">
-            <h2>Your bookings</h2>
-            <p class="muted">Check upcoming seats and leave a review after the trip.</p>
-            <a class="btn btn-outline" href="{{ my_bookings_url }}">My bookings</a>
-          </article>
-        {% endif %}
+      {% if user.is_driver %}
         <article class="card">
-          <h2>Your profile</h2>
-          <p class="muted">Name, phone and activity on ShareRide.</p>
-          <a class="btn btn-outline" href="{{ profile_url }}">Open profile</a>
+          <h2>{% trans "Offer a ride" %}</h2>
+          <p class="muted">{% trans "Share empty seats on your next trip and split fuel costs." %}</p>
+          <a class="btn btn-lane" href="{{ trip_create_url }}">{% trans "Post a ride" %}</a>
+        </article>
+        <article class="card">
+          <h2>{% trans "Your trips" %}</h2>
+          <p class="muted">{% trans "See who booked, edit details, or cancel before departure." %}</p>
+          <a class="btn btn-outline" href="{{ my_trips_url }}">{% trans "My trips" %}</a>
         </article>
       {% else %}
         <article class="card">
-          <h2>I need a ride</h2>
-          <p class="muted">Sign up as a passenger and book seats on open trips.</p>
-          <a class="btn btn-lane" href="{{ register_url }}">Sign up to book</a>
+          <h2>{% trans "Find a ride" %}</h2>
+          <p class="muted">{% trans "Browse open trips and book one or more seats." %}</p>
+          <a class="btn btn-lane" href="{{ trip_list_url }}">{% trans "Browse rides" %}</a>
         </article>
         <article class="card">
-          <h2>I am driving</h2>
-          <p class="muted">Offer seats, set your price, and meet passengers going the same way.</p>
-          <a class="btn btn-outline" href="{{ register_url }}">Sign up as driver</a>
-        </article>
-        <article class="card">
-          <h2>Already have an account?</h2>
-          <p class="muted">Log in to manage trips and bookings.</p>
-          <a class="btn btn-outline" href="{% url 'accounts:login' %}">Log in</a>
+          <h2>{% trans "Your bookings" %}</h2>
+          <p class="muted">{% trans "Check upcoming seats and leave a review after the trip." %}</p>
+          <a class="btn btn-outline" href="{{ my_bookings_url }}">{% trans "My bookings" %}</a>
         </article>
       {% endif %}
+      <article class="card">
+        <h2>{% trans "Your profile" %}</h2>
+        <p class="muted">{% trans "Name, phone and activity on ShareRide." %}</p>
+        <a class="btn btn-outline" href="{{ profile_url }}">{% trans "Open profile" %}</a>
+      </article>
     </div>
   </section>
 
   <section class="section" aria-labelledby="how-title">
     <div class="section-head">
-      <h2 id="how-title">How ShareRide works</h2>
+      <h2 id="how-title">{% trans "How ShareRide works" %}</h2>
     </div>
     <div class="trust how-steps">
       <div>
-        <h3>1. Search or post</h3>
-        <p>Passengers search by city and date. Drivers publish a trip with seats and price.</p>
+        <h3>{% trans "1. Search or post" %}</h3>
+        <p>{% trans "Passengers search by city and date. Drivers publish a trip with seats and price." %}</p>
       </div>
       <div>
-        <h3>2. Book a seat</h3>
-        <p>Choose seats, see the total, and confirm. Group bookings of 3+ get 10% off.</p>
+        <h3>{% trans "2. Book a seat" %}</h3>
+        <p>{% trans "Choose seats, see the total, and confirm. Group bookings of 3+ get 10% off." %}</p>
       </div>
       <div>
-        <h3>3. Travel &amp; rate</h3>
-        <p>Meet at the agreed place, pay the driver directly, then leave a rating.</p>
+        <h3>{% trans "3. Travel & rate" %}</h3>
+        <p>{% trans "Meet at the agreed place, pay the driver directly, then leave a rating." %}</p>
       </div>
     </div>
   </section>
 
   <div class="trust">
-    <div><h3>Pay the driver, nothing extra</h3><p>ShareRide adds no commission. The price you see is the price of the seat.</p></div>
-    <div><h3>Know who is driving</h3><p>Every driver has a profile and ratings from passengers who rode with them.</p></div>
-    <div><h3>Book 3 seats, save 10%</h3><p>Travelling as a group? The discount is applied automatically when you book.</p></div>
+    <div><h3>{% trans "Pay the driver, nothing extra" %}</h3><p>{% trans "ShareRide adds no commission. The price you see is the price of the seat." %}</p></div>
+    <div><h3>{% trans "Know who is driving" %}</h3><p>{% trans "Every driver has a profile and ratings from passengers who rode with them." %}</p></div>
+    <div><h3>{% trans "Book 3 seats, save 10%" %}</h3><p>{% trans "Travelling as a group? The discount is applied automatically when you book." %}</p></div>
   </div>
 
+  {% if popular_routes %}
   <section class="section" aria-labelledby="routes-title">
     <div class="section-head">
-      <h2 id="routes-title">Popular routes</h2>
-      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">All rides</a>
+      <h2 id="routes-title">{% trans "Popular routes" %}</h2>
+      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">{% trans "All rides" %}</a>
     </div>
     <div class="route-chips">
       {% for route in popular_routes %}
@@ -126,22 +110,23 @@
       {% endfor %}
     </div>
   </section>
+  {% endif %}
 
   <section class="section" aria-labelledby="up-title">
     <div class="section-head">
-      <h2 id="up-title">Upcoming rides</h2>
-      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">See all rides</a>
+      <h2 id="up-title">{% trans "Upcoming rides" %}</h2>
+      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">{% trans "See all rides" %}</a>
     </div>
     <div class="trips">
       {% for trip in upcoming_trips %}
         {% include '_trip_card.html' with trip=trip %}
       {% empty %}
         <div class="empty">
-          <strong>No rides yet</strong>
-          {% if user.is_authenticated and user.is_driver %}
-            <a class="btn btn-lane" href="{{ trip_create_url }}">Offer a ride</a>
+          <strong>{% trans "No rides yet" %}</strong>
+          {% if user.is_driver %}
+            <a class="btn btn-lane" href="{{ trip_create_url }}">{% trans "Offer a ride" %}</a>
           {% else %}
-            Check back soon, or search another day.
+            {% trans "Check back soon, or search another day." %}
           {% endif %}
         </div>
       {% endfor %}
@@ -151,14 +136,14 @@
   {% if latest_reviews %}
   <section class="section" aria-labelledby="reviews-title">
     <div class="section-head">
-      <h2 id="reviews-title">What passengers say</h2>
+      <h2 id="reviews-title">{% trans "What passengers say" %}</h2>
     </div>
     <div class="home-reviews">
       {% for review in latest_reviews %}
         <article class="card">
           {% include '_rating.html' with value=review.rating %}
           <p class="review-comment">
-            {% if review.comment %}{{ review.comment }}{% else %}<span class="muted">No written comment</span>{% endif %}
+            {% if review.comment %}{{ review.comment }}{% else %}<span class="muted">{% trans "No written comment" %}</span>{% endif %}
           </p>
           <p class="review-meta">
             {{ review.booking.passenger.get_full_name|default:review.booking.passenger.username }}
@@ -172,4 +157,42 @@
   </section>
   {% endif %}
 </main>
+
+{% else %}
+
+<section class="hero hero-welcome">
+  <div class="wrap hero-welcome-inner">
+    <h1>{% trans "Shared rides between cities" %}</h1>
+    <p class="hero-welcome-lead">
+      {% trans "A platform for shared trips. Find companions, split costs, and travel comfortably." %}
+    </p>
+
+    <h2 class="welcome-question">{% trans "Who are you today?" %}</h2>
+    <p class="welcome-sub">{% trans "You are travelling as:" %}</p>
+
+    <div class="role-cards">
+      <article class="card role-card">
+        <div class="role-emoji" aria-hidden="true">🧳</div>
+        <h3>{% trans "I am a passenger" %}</h3>
+        <p>{% trans "Looking for a ride or a driver" %}</p>
+        <a class="btn btn-lane" href="{{ register_url }}?role=passenger">{% trans "Find a ride" %}</a>
+        <p class="role-login">
+          <a href="{{ login_url }}">{% trans "Already have an account? Log in" %}</a>
+        </p>
+      </article>
+
+      <article class="card role-card">
+        <div class="role-emoji" aria-hidden="true">🚗</div>
+        <h3>{% trans "I am a driver" %}</h3>
+        <p>{% trans "I want to publish a trip" %}</p>
+        <a class="btn btn-lane" href="{{ register_url }}?role=driver">{% trans "Offer a ride" %}</a>
+        <p class="role-login">
+          <a href="{{ login_url }}">{% trans "Already have an account? Log in" %}</a>
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% endif %}
 {% endblock %}
