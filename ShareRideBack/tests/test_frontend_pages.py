@@ -86,7 +86,7 @@ class MyTripsPageTests(TestCase):
         self.client.force_login(self.other_driver)
         response = self.client.post(reverse("trip_cancel", args=[self.trip.pk]))
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 403)
         self.trip.refresh_from_db()
         self.assertEqual(self.trip.status, Trip.Status.OPEN)
 

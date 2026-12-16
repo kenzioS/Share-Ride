@@ -104,7 +104,7 @@ class TripCreateView(DriverRequiredMixin, CreateView):
         return response
 
     def get_success_url(self):
-        return reverse("trip_detail", args=[self.object.pk])
+        return reverse("my_trips")
 
 
 class TripUpdateView(TripOwnerMixin, UpdateView):
