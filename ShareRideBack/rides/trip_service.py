@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from rides.models import Booking, Trip
+from rides.notifications import notify_safely
 
 
 class TripService:
@@ -31,11 +32,16 @@ class TripService:
             if trip.departure <= timezone.now():
                 raise ValidationError("This trip has already departed, so it cannot be cancelled.")
 
+            confirmed = trip.bookings.filter(status=Booking.Status.CONFIRMED)
+            passengers = [booking.passenger for booking in confirmed.select_related("passenger")]
+
             trip.status = Trip.Status.CANCELLED
             trip.save(update_fields=["status", "updated_at"])
-            return trip.bookings.filter(status=Booking.Status.CONFIRMED).update(
-                status=Booking.Status.CANCELLED, updated_at=timezone.now()
-            )
+            cancelled = confirmed.update(status=Booking.Status.CANCELLED, updated_at=timezone.now())
+
+        notify_safely("trip_cancelled", trip, passengers)  # only after everything is saved
+        return cancelled
+          
 
     @staticmethod
     def delete(*, trip: Trip, driver) -> None:
