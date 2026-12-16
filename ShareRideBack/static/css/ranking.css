@@ -1,0 +1,15 @@
+/* Driver ranking page. Uses the colors from style.css. */
+.ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rank-row { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.rank-no { width: 36px; font-size: 22px; font-weight: 800; letter-spacing: -.5px; text-align: center; color: var(--muted); }
+.rank-1 .rank-no, .rank-2 .rank-no, .rank-3 .rank-no { display: grid; place-items: center; height: 36px; border-radius: 50%; color: var(--asphalt-deep); font-size: 18px; }
+.rank-1 { border-color: var(--lane); box-shadow: inset 4px 0 0 var(--lane); }
+.rank-1 .rank-no { background: var(--lane); }
+.rank-2 .rank-no { background: #d5dbe6; }
+.rank-3 .rank-no { background: #ecd2b4; }
+.rank-name { display: flex; flex-direction: column; margin-right: auto; min-width: 0; }
+.rank-name strong { font-size: 18px; }
+.rank-score { display: flex; flex-direction: column; align-items: flex-end; }
+.rank-score b { font-size: 22px; letter-spacing: -.4px; }
+.ranking .empty { list-style: none; }
+@media (max-width: 520px) { .rank-row { gap: 10px; padding: 14px; } .rank-no { width: 28px; } }

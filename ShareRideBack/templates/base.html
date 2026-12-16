@@ -26,6 +26,7 @@
       <nav class="nav" aria-label="Main navigation">
         {% with name=request.resolver_match.url_name %}
         <a href="{{ trip_list_url|default:home_url }}"{% if name == 'home' or name == 'trip_list' %} aria-current="page"{% endif %}>Find a ride</a>
+        {% url 'driver_ranking' as ranking_url %}<a href="{{ ranking_url }}"{% if name == 'driver_ranking' %} aria-current="page"{% endif %}>Top drivers</a>
         {% if user.is_authenticated %}
           {% if user.is_driver %}
             <a href="{{ trip_create_url }}"{% if name == 'trip_create' %} aria-current="page"{% endif %}>Offer a ride</a>
