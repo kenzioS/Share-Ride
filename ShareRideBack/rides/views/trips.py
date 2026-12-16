@@ -11,13 +11,13 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
+from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView, UpdateView
 from django.views.generic.detail import SingleObjectMixin
 
-from rides.forms import BookingForm, TripFilterForm, TripForm
+from rides.forms import BookingForm, ReviewForm, TripFilterForm, TripForm
 from rides.mixins import DriverRequiredMixin, PassengerRequiredMixin, TripOwnerMixin
-from rides.models import Review, Trip
-from rides.services import BookingService
+from rides.models import Booking, Review, Trip
+from rides.services import BookingService, ReviewService
 from rides.trip_service import TripService
 
 
@@ -208,3 +208,35 @@ class TripBookView(PassengerRequiredMixin, View):
         else:
             messages.error(request, "Please enter a whole number of seats, 1 or more.")
         return redirect("trip_detail", pk=trip.pk)
+
+
+class ReviewPageView(PassengerRequiredMixin, FormView):
+    """The 'Rate driver' page. The rules are in ReviewService, shared with the JSON API."""
+
+    template_name = "bookings/review_form.html"
+    form_class = ReviewForm
+    success_url = reverse_lazy("my_bookings")
+
+    def get_booking(self):
+        # Filtering by passenger means someone else's booking is a 404.
+        return get_object_or_404(
+            Booking.objects.select_related("trip__driver"),
+            pk=self.kwargs["pk"],
+            passenger=self.request.user,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["booking"] = self.get_booking()
+        return context
+
+    def form_valid(self, form):
+        try:
+            ReviewService.create(
+                booking=self.get_booking(), passenger=self.request.user, **form.cleaned_data
+            )
+        except ValidationError as error:
+            show_errors(self.request, error)
+        else:
+            messages.success(self.request, "Thank you for your review.")
+        return redirect(self.success_url)

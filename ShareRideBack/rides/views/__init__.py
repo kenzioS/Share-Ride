@@ -8,6 +8,7 @@ from .bookings import (
 from .trips import (
     HomeView,
     MyTripsView,
+    ReviewPageView,
     TripBookView,
     TripCancelView,
     TripCreateView,
@@ -24,6 +25,7 @@ __all__ = [
     "ReviewCreateView",
     "TripReviewListView",
     "HomeView",
+    "ReviewPageView",
     "MyTripsView",
     "TripBookView",
     "TripCancelView",
