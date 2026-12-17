@@ -24,11 +24,46 @@ document.addEventListener('click', function (e) {
   });
 });
 
-// Ask before cancelling a ride or a booking.
+// Styled confirmation dialog for cancel buttons (instead of the browser's plain box).
 document.addEventListener('submit', function (e) {
   var form = e.target.closest('[data-confirm]');
-  if (form && !window.confirm(form.dataset.confirm)) {
-    e.preventDefault();
+  if (!form || form.dataset.confirmed) return;
+  e.preventDefault();
+  var dialog = document.getElementById('confirm-dialog');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.id = 'confirm-dialog';
+    dialog.className = 'confirm';
+    dialog.innerHTML =
+      '<div class="confirm-icon" aria-hidden="true">!</div>' +
+      '<h2>Are you sure?</h2><p class="confirm-text"></p>' +
+      '<div class="confirm-actions">' +
+      '<button type="button" class="btn btn-outline" data-no>Keep it</button>' +
+      '<button type="button" class="btn btn-danger-solid" data-yes>Yes, cancel</button></div>';
+    dialog.addEventListener('click', function (ev) { if (ev.target === dialog) dialog.close(); });
+    document.body.appendChild(dialog);
+  }
+  dialog.querySelector('.confirm-text').textContent = form.dataset.confirm;
+  dialog.querySelector('[data-no]').onclick = function () { dialog.close(); };
+  dialog.querySelector('[data-yes]').onclick = function () {
+    dialog.close();
+    form.dataset.confirmed = '1';
+    form.requestSubmit();
+  };
+  dialog.showModal();
+});
+
+// Messages get a close button and fade out after a few seconds.
+document.querySelectorAll('.messages .message').forEach(function (box) {
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'close';
+  close.setAttribute('aria-label', 'Close message');
+  close.textContent = '\u00d7';
+  close.onclick = function () { box.remove(); };
+  box.appendChild(close);
+  if (!box.classList.contains('error')) {
+    setTimeout(function () { box.classList.add('hide'); setTimeout(function () { box.remove(); }, 450); }, 7000);
   }
 });
 
