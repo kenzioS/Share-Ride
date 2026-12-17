@@ -24,39 +24,26 @@
     <a class="btn btn-outline btn-sm" href="{{ profile_edit_url }}">Edit profile</a>
   </div>
 
+  {% if profile_user.is_driver %}
   <div class="trust profile-stats">
-    {% if profile_user.is_driver %}
-      <div>
-        <h3>{{ trips_count }}</h3>
-        <p>Rides offered</p>
-      </div>
-      <div>
-        <h3>{{ open_trips_count }}</h3>
-        <p>Open right now</p>
-      </div>
-      <div>
-        <h3>
-          {% if driver_rating %}★ {{ driver_rating|floatformat:1 }}{% else %}—{% endif %}
-        </h3>
-        <p>
-          {% if driver_review_count %}{{ driver_review_count }} review{{ driver_review_count|pluralize }}{% else %}No reviews yet{% endif %}
-        </p>
-      </div>
-    {% else %}
-      <div>
-        <h3>{{ bookings_count }}</h3>
-        <p>Total bookings</p>
-      </div>
-      <div>
-        <h3>{{ confirmed_bookings_count }}</h3>
-        <p>Confirmed</p>
-      </div>
-      <div>
-        <h3>{{ profile_user.date_joined|date:"M Y" }}</h3>
-        <p>Member since</p>
-      </div>
-    {% endif %}
+    <div>
+      <h3>{{ trips_count }}</h3>
+      <p>Rides offered</p>
+    </div>
+    <div>
+      <h3>{{ open_trips_count }}</h3>
+      <p>Open right now</p>
+    </div>
+    <div>
+      <h3>
+        {% if driver_rating %}★ {{ driver_rating|floatformat:1 }}{% else %}—{% endif %}
+      </h3>
+      <p>
+        {% if driver_review_count %}{{ driver_review_count }} review{{ driver_review_count|pluralize }}{% else %}No reviews yet{% endif %}
+      </p>
+    </div>
   </div>
+  {% endif %}
 
   <div class="profile-grid">
     <section class="card">
@@ -68,24 +55,18 @@
         <div><dt>Phone</dt><dd>{{ profile_user.phone|default:"Not set" }}</dd></div>
         {% if profile_user.is_driver %}
           <div><dt>Car brand</dt><dd>{{ profile_user.car_brand|default:"Not set" }}</dd></div>
+        {% else %}
+          <div><dt>Total bookings</dt><dd>{{ bookings_count }}</dd></div>
+          <div><dt>Confirmed</dt><dd>{{ confirmed_bookings_count }}</dd></div>
         {% endif %}
         <div><dt>Role</dt><dd>{{ role_label }}</dd></div>
-        <div><dt>Joined</dt><dd>{{ profile_user.date_joined|date:"j M Y" }}</dd></div>
+        {% if profile_user.is_driver %}
+          <div><dt>Joined</dt><dd>{{ profile_user.date_joined|date:"j M Y" }}</dd></div>
+        {% else %}
+          <div><dt>Member since</dt><dd>{{ profile_user.date_joined|date:"M Y" }}</dd></div>
+        {% endif %}
       </dl>
       <a class="btn btn-lane" href="{{ profile_edit_url }}">Edit profile</a>
-    </section>
-
-    <section class="card">
-      <h2>Quick actions</h2>
-      <div class="profile-actions">
-        {% if profile_user.is_driver %}
-          <a class="btn btn-lane" href="{{ trip_create_url }}">Offer a ride</a>
-          <a class="btn btn-outline" href="{{ my_trips_url }}">My trips</a>
-        {% else %}
-          <a class="btn btn-lane" href="{{ trip_list_url }}">Find a ride</a>
-          <a class="btn btn-outline" href="{{ my_bookings_url }}">My bookings</a>
-        {% endif %}
-      </div>
     </section>
   </div>
 

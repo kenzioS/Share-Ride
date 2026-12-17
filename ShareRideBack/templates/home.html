@@ -79,7 +79,7 @@
         <p>{% trans "Looking for a ride or a driver" %}</p>
         <a class="btn btn-lane" href="{{ register_url }}?role=passenger">{% trans "Find a ride" %}</a>
         <p class="role-login">
-          <a href="{{ login_url }}">{% trans "Already have an account? Log in" %}</a>
+          {% trans "Already have an account?" %} <a href="{{ login_url }}">{% trans "Log in" %}</a>
         </p>
       </article>
 
@@ -89,7 +89,7 @@
         <p>{% trans "I want to publish a trip" %}</p>
         <a class="btn btn-lane" href="{{ register_url }}?role=driver">{% trans "Offer a ride" %}</a>
         <p class="role-login">
-          <a href="{{ login_url }}">{% trans "Already have an account? Log in" %}</a>
+          {% trans "Already have an account?" %} <a href="{{ login_url }}">{% trans "Log in" %}</a>
         </p>
       </article>
     </div>
