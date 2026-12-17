@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Rate your driver{% endblock %}
 {% block content %}
+<main class="wrap page-body">
 <div class="card form-card">
   <h1>Rate your driver</h1>
   <p class="muted">
@@ -22,4 +23,5 @@
     <a class="btn btn-outline" href="{% url 'my_bookings' %}">Cancel</a>
   </form>
 </div>
+</main>
 {% endblock %}

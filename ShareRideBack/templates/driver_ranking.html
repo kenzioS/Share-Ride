@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Top drivers{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/ranking.css' %}">
+<main class="wrap page-body">
+  <div class="page-head">
+    <div>
+      <h1>Top drivers</h1>
+      <p>Drivers ranked by the ratings passengers gave them.</p>
+    </div>
+  </div>
+  <ol class="ranking">
+    {% for d in drivers %}
+      <li class="rank-row rank-{{ forloop.counter }}">
+        <span class="rank-no">{{ forloop.counter }}</span>
+        <span class="avatar" aria-hidden="true">{{ d.first_name|default:d.username|first|upper }}</span>
+        <div class="rank-name">
+          <strong>{{ d }}</strong>
+          <span class="rating">{{ d.ride_count }} ride{{ d.ride_count|pluralize }} offered</span>
+        </div>
+        <div class="rank-score">
+          <b>★ {{ d.rating|floatformat:1 }}</b>
+          <span class="rating">{{ d.review_count }} review{{ d.review_count|pluralize }}</span>
+        </div>
+      </li>
+    {% empty %}
+      <li class="empty"><strong>No ranked drivers yet</strong>Drivers appear here after passengers rate them.</li>
+    {% endfor %}
+  </ol>
+</main>
+{% endblock %}

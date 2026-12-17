@@ -22,6 +22,9 @@
     <div class="price">{{ booking.total_price|floatformat:"0" }} сом <small>total</small></div>
     <div class="actions">
       <a class="btn btn-outline btn-sm" href="{% url 'trip_detail' booking.trip.pk %}">View ride</a>
+      {% if booking.can_be_reviewed %}
+        <a class="btn btn-lane btn-sm" href="{% url 'booking_review' booking.pk %}">Rate driver</a>
+      {% endif %}
       {% if booking.status == 'confirmed' and not booking.trip.is_past and not booking.trip.is_cancelled %}
         <form method="post" action="{% url 'booking_cancel' booking.pk %}" data-confirm="Cancel this booking? Your seats will be released.">
           {% csrf_token %}
