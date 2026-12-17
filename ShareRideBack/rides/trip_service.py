@@ -9,7 +9,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from rides.models import Booking, Trip
-from rides.notifications import notify_safely
+from rides.notifications import (
+    create_trip_cancelled_notifications,
+    notify_safely,
+)
 
 
 class TripService:
@@ -40,6 +43,7 @@ class TripService:
             cancelled = confirmed.update(status=Booking.Status.CANCELLED, updated_at=timezone.now())
 
         notify_safely("trip_cancelled", trip, passengers)  # only after everything is saved
+        create_trip_cancelled_notifications(trip, passengers)
         return cancelled
           
 

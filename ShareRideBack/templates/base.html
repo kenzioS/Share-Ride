@@ -49,11 +49,31 @@
     </div>
   </header>
 
-  {% if messages %}
-  <div class="wrap messages" role="status">
-    {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+  <div
+    class="toast-stack"
+    id="toast-stack"
+    aria-live="polite"
+    aria-atomic="false"
+    data-csrf-token="{{ csrf_token }}"
+    data-unread-url="{% url 'notifications_unread' %}"
+    data-read-url-template="{% url 'notification_read' 0 %}"
+  >
+    {% for message in messages %}
+      <div class="toast toast-{{ message.tags|default:'info' }}" role="status">
+        <div class="toast-body">{{ message }}</div>
+        <button type="button" class="toast-close" data-toast-close aria-label="Dismiss">&times;</button>
+      </div>
+    {% endfor %}
+    {% for note in unread_notifications %}
+      <div class="toast toast-{{ note.kind }}" role="alert" data-notification-id="{{ note.pk }}">
+        <div class="toast-body">
+          <strong>{{ note.subject }}</strong>
+          <span>{{ note.message }}</span>
+        </div>
+        <button type="button" class="toast-close" data-toast-close aria-label="Dismiss">&times;</button>
+      </div>
+    {% endfor %}
   </div>
-  {% endif %}
 
   {% block content %}{% endblock %}
 

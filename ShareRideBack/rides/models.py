@@ -178,3 +178,27 @@ class Review(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.rating}/5 for booking #{self.booking_id}"
+
+
+class Notification(TimeStampedModel):
+    """An in-app message shown to one user as a popup on the site."""
+
+    class Kind(models.TextChoices):
+        INFO = "info", "Info"
+        SUCCESS = "success", "Success"
+        WARNING = "warning", "Warning"
+        DANGER = "danger", "Danger"
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
+    )
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.INFO)
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.recipient}: {self.subject}"

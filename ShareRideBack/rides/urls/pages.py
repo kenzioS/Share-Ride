@@ -6,7 +6,12 @@ from django.urls import path
 
 from rides import views
 from rides.views.drivers import DriverRankingView
-from rides.views.pages import BookingCancelPageView, MyBookingsView
+from rides.views.pages import (
+    BookingCancelPageView,
+    MyBookingsView,
+    NotificationReadView,
+    UnreadNotificationsView,
+)
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
@@ -22,4 +27,14 @@ urlpatterns = [
     path("bookings/mine/", MyBookingsView.as_view(), name="my_bookings"),
     path("bookings/<int:pk>/cancel/", BookingCancelPageView.as_view(), name="booking_cancel"),
     path("drivers/", DriverRankingView.as_view(), name="driver_ranking"),
+    path(
+        "notifications/",
+        UnreadNotificationsView.as_view(),
+        name="notifications_unread",
+    ),
+    path(
+        "notifications/<int:pk>/read/",
+        NotificationReadView.as_view(),
+        name="notification_read",
+    ),
 ]

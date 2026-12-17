@@ -99,6 +99,29 @@ def get_notifier() -> Notifier:
     return import_string(path)()
 
 
+def create_trip_cancelled_notifications(trip, passengers) -> None:
+    """Store an in-app popup notification for every passenger of a cancelled trip."""
+    from rides.models import Notification  # local import avoids an app-loading cycle
+
+    route = f"{trip.from_city} to {trip.to_city}"
+    subject = f"Trip cancelled: {route}"
+    message = (
+        f"The driver cancelled the trip {route} ({Notifier._when(trip)}). "
+        "Your booking was cancelled too."
+    )
+    Notification.objects.bulk_create(
+        [
+            Notification(
+                recipient=passenger,
+                subject=subject,
+                message=message,
+                kind=Notification.Kind.WARNING,
+            )
+            for passenger in passengers
+        ]
+    )
+
+
 def notify_safely(method_name: str, *args) -> None:
     """Call a Notifier method, but never let a notification problem break the real action.
 

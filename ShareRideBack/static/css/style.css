@@ -205,6 +205,73 @@ a { color: inherit; }
 .message.success { color: var(--ok); background: #e5f4ec; border-color: #bfe3cf; }
 .message.error { color: #c0392b; background: #fff6f5; border-color: #efc4be; }
 .message.warning { color: var(--warn); background: #fdeede; border-color: #f2d3b0; }
+
+/* Bottom-right popup notifications (Django messages + in-app notifications) */
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--asphalt);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px rgba(9, 28, 64, .2);
+  font-size: 14px;
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: toast-in .25s ease-out;
+}
+
+.toast-success { border-left-color: var(--ok); }
+.toast-warning { border-left-color: var(--warn); }
+.toast-danger, .toast-error { border-left-color: #c0392b; }
+
+.toast-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toast-body strong { font-size: 15px; }
+
+.toast-close {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.toast-close:hover { color: var(--ink); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .toast-stack { right: 16px; bottom: 16px; }
+}
 .auth .who { align-self: center; font-weight: 600; color: #dbe7fa; }
 .auth form { display: inline; margin: 0; }
 .error-page { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 64px 16px; text-align: center; }

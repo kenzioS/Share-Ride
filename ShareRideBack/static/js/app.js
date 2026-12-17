@@ -79,3 +79,96 @@ if (document.readyState === 'loading') {
 } else {
   updateOfferSummary();
 }
+
+// Bottom-right popup notifications (flash messages + unread in-app notifications).
+(function () {
+  var stack = document.getElementById('toast-stack');
+  if (!stack) return;
+
+  var csrfToken = stack.dataset.csrfToken || '';
+  var readTemplate = stack.dataset.readUrlTemplate || '';
+  var unreadUrl = stack.dataset.unreadUrl || '';
+
+  function markNotificationRead(id) {
+    if (!id || !readTemplate) return;
+    var url = readTemplate.replace(/0(?=\/read\/?$)/, String(id));
+    fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'X-CSRFToken': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    }).catch(function () {});
+  }
+
+  function dismissToast(toast) {
+    if (!toast || toast.dataset.dismissed === '1') return;
+    toast.dataset.dismissed = '1';
+    var noteId = toast.dataset.notificationId;
+    if (noteId) markNotificationRead(noteId);
+    toast.remove();
+  }
+
+  function scheduleDismiss(toast) {
+    window.setTimeout(function () {
+      dismissToast(toast);
+    }, 10000);
+  }
+
+  stack.querySelectorAll('.toast').forEach(scheduleDismiss);
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-toast-close]');
+    if (!button) return;
+    dismissToast(button.closest('.toast'));
+  });
+
+  function addNotificationToast(note) {
+    if (!note || stack.querySelector('[data-notification-id="' + note.id + '"]')) return;
+
+    var toast = document.createElement('div');
+    toast.className = 'toast toast-' + (note.kind || 'info');
+    toast.setAttribute('role', 'alert');
+    toast.dataset.notificationId = String(note.id);
+
+    var body = document.createElement('div');
+    body.className = 'toast-body';
+    var title = document.createElement('strong');
+    title.textContent = note.subject || 'Notification';
+    var message = document.createElement('span');
+    message.textContent = note.message || '';
+    body.appendChild(title);
+    body.appendChild(message);
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'toast-close';
+    close.dataset.toastClose = '';
+    close.setAttribute('aria-label', 'Dismiss');
+    close.innerHTML = '&times;';
+
+    toast.appendChild(body);
+    toast.appendChild(close);
+    stack.appendChild(toast);
+    scheduleDismiss(toast);
+  }
+
+  // Poll so a passenger already on the site sees a cancellation popup without reloading.
+  if (unreadUrl && document.querySelector('.auth .who')) {
+    window.setInterval(function () {
+      fetch(unreadUrl, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          if (!data || !data.notifications) return;
+          data.notifications.forEach(addNotificationToast);
+        })
+        .catch(function () {});
+    }, 15000);
+  }
+})();

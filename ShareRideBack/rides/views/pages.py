@@ -7,6 +7,7 @@ are not duplicated between the API and the website.
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -214,3 +215,33 @@ class BookingCancelPageView(LoginRequiredMixin, View):
         else:
             messages.success(request, "Your booking was cancelled.")
         return redirect("my_bookings")
+
+
+class NotificationReadView(LoginRequiredMixin, View):
+    """POST-only: dismiss one popup notification."""
+
+    def post(self, request, pk):
+        updated = request.user.notifications.filter(pk=pk, is_read=False).update(
+            is_read=True, updated_at=timezone.now()
+        )
+        return JsonResponse({"ok": True, "updated": updated})
+
+
+class UnreadNotificationsView(LoginRequiredMixin, View):
+    """JSON list used by the page to show new popups without a reload."""
+
+    def get(self, request):
+        notifications = request.user.notifications.filter(is_read=False)[:10]
+        return JsonResponse(
+            {
+                "notifications": [
+                    {
+                        "id": note.pk,
+                        "subject": note.subject,
+                        "message": note.message,
+                        "kind": note.kind,
+                    }
+                    for note in notifications
+                ]
+            }
+        )
