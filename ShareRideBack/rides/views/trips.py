@@ -223,7 +223,7 @@ class TripBookView(PassengerRequiredMixin, View):
             except ValidationError as error:
                 show_errors(request, error)
             else:
-                messages.success(
+                messages.info(
                     request,
                     f"Booked {booking.seats} seat(s) on {trip.route}. Total: {booking.total_price:.0f} KGS.",
                 )

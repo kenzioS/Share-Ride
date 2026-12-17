@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Shared rides between cities{% endblock %} | ShareRide</title>
+  <title>{% block title %}Shared rides between cities{% endblock %} | silkway.kg</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +21,11 @@
     <div class="wrap">
       <a class="brand" href="{{ home_url }}">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="6" cy="22" r="4" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="24" cy="8" r="4" fill="#ffc533"/><path d="M9 19 C 14 15, 16 15, 21 11" stroke="#ffc533" stroke-width="2.5" stroke-dasharray="3 3" fill="none"/></svg>
-        ShareRide
+        silkway.kg
       </a>
       <nav class="nav" aria-label="Main navigation">
         {% with name=request.resolver_match.url_name %}
-        <a href="{{ trip_list_url|default:home_url }}"{% if name == 'home' or name == 'trip_list' %} aria-current="page"{% endif %}>Find a ride</a>
+        <a href="{{ trip_list_url|default:home_url }}">Find a ride</a>
         {% url 'driver_ranking' as ranking_url %}<a href="{{ ranking_url }}"{% if name == 'driver_ranking' %} aria-current="page"{% endif %}>Top drivers</a>
         {% if user.is_authenticated %}
           {% if user.is_driver %}
@@ -78,10 +78,7 @@
 
   {% block content %}{% endblock %}
 
-  <footer class="site-footer">
-    <div class="wrap"><span>ShareRide, a university OOP project</span><span>Bishkek, Kyrgyzstan</span></div>
-  </footer>
 </div>
-<script src="{% static 'js/app.js' %}" defer></script>
+<script src="{% static 'js/app.js' %}?v=2" defer></script>
 </body>
 </html>

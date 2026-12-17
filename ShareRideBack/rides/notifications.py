@@ -60,8 +60,7 @@ class Notifier(ABC):
             self.send(
                 passenger,
                 f"Trip cancelled: {route}",
-                f"The driver cancelled the trip {route} ({self._when(trip)}). "
-                "Your booking was cancelled too.",
+                f"The driver cancelled the trip {route} ({self._when(trip)}).",
             )
 
     @staticmethod
@@ -105,17 +104,14 @@ def create_trip_cancelled_notifications(trip, passengers) -> None:
 
     route = f"{trip.from_city} to {trip.to_city}"
     subject = f"Trip cancelled: {route}"
-    message = (
-        f"The driver cancelled the trip {route} ({Notifier._when(trip)}). "
-        "Your booking was cancelled too."
-    )
+    message = f"The driver cancelled the trip {route} ({Notifier._when(trip)})."
     Notification.objects.bulk_create(
         [
             Notification(
                 recipient=passenger,
                 subject=subject,
                 message=message,
-                kind=Notification.Kind.WARNING,
+                kind=Notification.Kind.INFO,
             )
             for passenger in passengers
         ]

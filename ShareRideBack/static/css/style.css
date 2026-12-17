@@ -246,6 +246,7 @@ a { color: inherit; }
   animation: toast-in .25s ease-out;
 }
 
+.toast-info { border: 2px solid var(--asphalt); }
 .toast-success { border-left-color: var(--ok); }
 .toast-warning { border-left-color: var(--warn); }
 .toast-danger, .toast-error { border-left-color: #c0392b; }

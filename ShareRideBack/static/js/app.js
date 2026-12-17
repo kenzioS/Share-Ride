@@ -70,7 +70,8 @@ document.querySelectorAll('.messages .message').forEach(function (box) {
 // Live preview of the ride while the driver fills in the Offer a ride form.
 function updateOfferSummary() {
   var from = document.getElementById('id_from_city');
-  if (!from) return; // not on the Offer a ride page
+  var summaryFrom = document.getElementById('summary-from');
+  if (!from || !summaryFrom) return; // not on the Offer a ride page
 
   var to = document.getElementById('id_to_city');
   var departure = document.getElementById('id_departure');

@@ -36,7 +36,7 @@
   </form>
 
   <div class="trust">
-    <div><h3>{% trans "Pay the driver, nothing extra" %}</h3><p>{% trans "ShareRide adds no commission. The price you see is the price of the seat." %}</p></div>
+    <div><h3>{% trans "Pay the driver, nothing extra" %}</h3><p>{% trans "silkway.kg adds no commission. The price you see is the price of the seat." %}</p></div>
     <div><h3>{% trans "Know who is driving" %}</h3><p>{% trans "Every driver has a profile and ratings from passengers who rode with them." %}</p></div>
     <div><h3>{% trans "Book 3 seats, save 10%" %}</h3><p>{% trans "Travelling as a group? The discount is applied automatically when you book." %}</p></div>
   </div>
@@ -45,7 +45,6 @@
   <section class="section" aria-labelledby="routes-title">
     <div class="section-head">
       <h2 id="routes-title">{% trans "Popular routes" %}</h2>
-      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">{% trans "All rides" %}</a>
     </div>
     <div class="route-chips">
       {% for route in popular_routes %}
@@ -58,28 +57,6 @@
     </div>
   </section>
   {% endif %}
-
-  <section class="section" aria-labelledby="up-title">
-    <div class="section-head">
-      <h2 id="up-title">{% trans "Upcoming rides" %}</h2>
-      <a class="btn btn-outline btn-sm" href="{{ trip_list_url }}">{% trans "See all rides" %}</a>
-    </div>
-    <div class="trips">
-      {% for trip in upcoming_trips %}
-        {% include '_trip_card.html' with trip=trip %}
-      {% empty %}
-        <div class="empty">
-          <strong>{% trans "No rides yet" %}</strong>
-          {% if user.is_driver %}
-            <a class="btn btn-lane" href="{{ trip_create_url }}">{% trans "Offer a ride" %}</a>
-          {% else %}
-            {% trans "Check back soon, or search another day." %}
-          {% endif %}
-        </div>
-      {% endfor %}
-    </div>
-  </section>
-
 
 </main>
 
