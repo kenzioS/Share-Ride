@@ -66,6 +66,9 @@
         <div><dt>Full name</dt><dd>{{ profile_user.get_full_name|default:"Not set" }}</dd></div>
         <div><dt>Email</dt><dd>{{ profile_user.email|default:"Not set" }}</dd></div>
         <div><dt>Phone</dt><dd>{{ profile_user.phone|default:"Not set" }}</dd></div>
+        {% if profile_user.is_driver %}
+          <div><dt>Car brand</dt><dd>{{ profile_user.car_brand|default:"Not set" }}</dd></div>
+        {% endif %}
         <div><dt>Role</dt><dd>{{ role_label }}</dd></div>
         <div><dt>Joined</dt><dd>{{ profile_user.date_joined|date:"j M Y" }}</dd></div>
       </dl>

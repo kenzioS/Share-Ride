@@ -24,11 +24,33 @@ class TripForm(forms.ModelForm):
 
     class Meta:
         model = Trip
-        fields = ["from_city", "to_city", "car_brand", "departure", "price_per_seat", "total_seats"]
+        fields = ["from_city", "to_city", "departure", "price_per_seat", "total_seats"]
         widgets = {
             "total_seats": forms.NumberInput(attrs={"min": 1, "max": 8}),
             "price_per_seat": forms.NumberInput(attrs={"min": 0.01, "step": "0.01"}),
         }
+
+    def __init__(self, *args, ask_car_brand=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        if ask_car_brand:
+            self.fields["car_brand"] = forms.CharField(
+                label="Car brand",
+                max_length=50,
+                help_text="Saved to your account and used for your rides.",
+                widget=forms.TextInput(attrs={"placeholder": "Toyota Camry"}),
+            )
+            self.order_fields(
+                [
+                    "from_city",
+                    "to_city",
+                    "car_brand",
+                    "departure",
+                    "price_per_seat",
+                    "total_seats",
+                ]
+            )
+        else:
+            self.fields.pop("car_brand", None)
 
     def clean_from_city(self):
         return self.cleaned_data["from_city"].strip()
@@ -37,7 +59,7 @@ class TripForm(forms.ModelForm):
         return self.cleaned_data["to_city"].strip()
 
     def clean_car_brand(self):
-        return self.cleaned_data["car_brand"].strip()
+        return (self.cleaned_data.get("car_brand") or "").strip()
 
     def clean_departure(self):
         departure = self.cleaned_data["departure"]

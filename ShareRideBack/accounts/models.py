@@ -15,6 +15,7 @@ class User(AbstractUser):
 
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.PASSENGER)
     phone = models.CharField(max_length=20, blank=True)
+    car_brand = models.CharField("Car brand", max_length=50, blank=True, default="")
 
     # ENCAPSULATION: callers ask user.is_driver instead of comparing role strings.
     @property

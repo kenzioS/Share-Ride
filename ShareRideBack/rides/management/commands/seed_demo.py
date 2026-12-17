@@ -19,6 +19,7 @@ DEMO_PASSWORD = "demo12345"
 ADMIN_USERNAME, ADMIN_PASSWORD = "admin", "admin12345"
 
 DRIVERS = {"aibek": "+996 700 111 222", "nurlan": "+996 555 333 444"}
+DRIVER_CAR_BRANDS = {"aibek": "Toyota Camry", "nurlan": "Honda CR-V"}
 PASSENGERS = {"aigerim": "+996 700 555 666", "bektur": "+996 777 888 999", "cholpon": "+996 500 123 456"}
 
 # (driver, from, to, car brand, days from today, hour, minute, price per seat, seats)
@@ -105,7 +106,12 @@ class Command(BaseCommand):
         users = {}
         for name, phone in DRIVERS.items():
             users[name] = User.objects.create_user(
-                name, f"{name}@example.com", DEMO_PASSWORD, role=User.Role.DRIVER, phone=phone
+                name,
+                f"{name}@example.com",
+                DEMO_PASSWORD,
+                role=User.Role.DRIVER,
+                phone=phone,
+                car_brand=DRIVER_CAR_BRANDS[name],
             )
         for name, phone in PASSENGERS.items():
             users[name] = User.objects.create_user(

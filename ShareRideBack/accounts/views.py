@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from rides.models import Booking, Review, Trip
@@ -97,12 +98,22 @@ def profile(request):
 @login_required
 def profile_edit(request):
     user = request.user
+    next_url = request.POST.get("next") or request.GET.get("next") or ""
     if request.method == "POST":
         form = ProfileForm(request.POST, instance=user)
         if form.is_valid():
+            previous_brand = user.car_brand
             form.save()
+            if user.is_driver and user.car_brand and user.car_brand != previous_brand:
+                Trip.objects.filter(driver=user).update(car_brand=user.car_brand)
             messages.success(request, "Your profile was updated.")
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
             return redirect("accounts:profile")
     else:
         form = ProfileForm(instance=user)
-    return render(request, "profile_edit.html", {"form": form})
+    return render(request, "profile_edit.html", {"form": form, "next": next_url})

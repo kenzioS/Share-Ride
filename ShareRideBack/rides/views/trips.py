@@ -97,8 +97,21 @@ class TripCreateView(DriverRequiredMixin, CreateView):
     form_class = TripForm
     template_name = "trip_form.html"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        # Ask for the car brand only until the driver's account has one.
+        kwargs["ask_car_brand"] = not self.request.user.car_brand.strip()
+        return kwargs
+
     def form_valid(self, form):
         form.instance.driver = self.request.user  # never taken from the page
+        if self.request.user.car_brand.strip():
+            form.instance.car_brand = self.request.user.car_brand.strip()
+        else:
+            brand = form.cleaned_data["car_brand"].strip()
+            self.request.user.car_brand = brand
+            self.request.user.save(update_fields=["car_brand"])
+            form.instance.car_brand = brand
         response = super().form_valid(form)
         messages.success(self.request, "Your ride is published.")
         return response
@@ -111,6 +124,11 @@ class TripUpdateView(TripOwnerMixin, UpdateView):
     model = Trip
     form_class = TripForm
     template_name = "trip_form.html"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["ask_car_brand"] = False  # car brand is edited only in the profile
+        return kwargs
 
     def _locked(self):
         """A cancelled or departed trip cannot be edited any more."""
@@ -127,6 +145,9 @@ class TripUpdateView(TripOwnerMixin, UpdateView):
         return self._locked() or super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
+        # The car brand belongs to the driver's account, not to the trip form.
+        if self.request.user.car_brand.strip():
+            form.instance.car_brand = self.request.user.car_brand.strip()
         response = super().form_valid(form)
         messages.success(self.request, "Your ride is updated.")
         return response

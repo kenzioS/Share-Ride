@@ -5,8 +5,9 @@
 <main class="auth-page">
   <form class="auth-card" method="post" novalidate>
     {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     <h1>Edit profile</h1>
-    <p class="sub">Update your name, email and phone. Your role stays the same.</p>
+    <p class="sub">Update your name, email, phone{% if form.car_brand %} and car brand{% endif %}. Your role stays the same.</p>
     {% include '_form.html' with form=form %}
     <button type="submit" class="btn btn-lane">Save changes</button>
     <p class="switch"><a href="{{ profile_url }}">Back to profile</a></p>
