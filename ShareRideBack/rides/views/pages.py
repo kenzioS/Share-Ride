@@ -26,7 +26,7 @@ def open_trips():
     return Trip.objects.filter(
         status=Trip.Status.OPEN,
         departure__gt=timezone.now(),
-    ).with_rating()
+    ).with_rating().available()
 
 
 class HomeView(TemplateView):

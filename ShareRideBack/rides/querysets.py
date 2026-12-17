@@ -56,6 +56,10 @@ class TripQuerySet(models.QuerySet):
         )
         return self.annotate(booked_seats_annotated=Coalesce(Subquery(confirmed, output_field=IntegerField()), 0))
 
+    def available(self):
+        """Only trips that still have at least one free seat."""
+        return self.with_seats().filter(booked_seats_annotated__lt=F("total_seats"))
+
     def for_list(self):
         """Everything a trip list page needs in ONE query: the driver, the rating and the booked seats."""
         return self.select_related("driver").with_rating().with_seats()

@@ -35,59 +35,6 @@
     <button type="submit" class="btn btn-lane">{% trans "Search rides" %}</button>
   </form>
 
-  <section class="section home-cta" aria-label="Get started">
-    <div class="home-cta-grid">
-      {% if user.is_driver %}
-        <article class="card">
-          <h2>{% trans "Offer a ride" %}</h2>
-          <p class="muted">{% trans "Share empty seats on your next trip and split fuel costs." %}</p>
-          <a class="btn btn-lane" href="{{ trip_create_url }}">{% trans "Post a ride" %}</a>
-        </article>
-        <article class="card">
-          <h2>{% trans "Your trips" %}</h2>
-          <p class="muted">{% trans "See who booked, edit details, or cancel before departure." %}</p>
-          <a class="btn btn-outline" href="{{ my_trips_url }}">{% trans "My trips" %}</a>
-        </article>
-      {% else %}
-        <article class="card">
-          <h2>{% trans "Find a ride" %}</h2>
-          <p class="muted">{% trans "Browse open trips and book one or more seats." %}</p>
-          <a class="btn btn-lane" href="{{ trip_list_url }}">{% trans "Browse rides" %}</a>
-        </article>
-        <article class="card">
-          <h2>{% trans "Your bookings" %}</h2>
-          <p class="muted">{% trans "Check upcoming seats and leave a review after the trip." %}</p>
-          <a class="btn btn-outline" href="{{ my_bookings_url }}">{% trans "My bookings" %}</a>
-        </article>
-      {% endif %}
-      <article class="card">
-        <h2>{% trans "Your profile" %}</h2>
-        <p class="muted">{% trans "Name, phone and activity on ShareRide." %}</p>
-        <a class="btn btn-outline" href="{{ profile_url }}">{% trans "Open profile" %}</a>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="how-title">
-    <div class="section-head">
-      <h2 id="how-title">{% trans "How ShareRide works" %}</h2>
-    </div>
-    <div class="trust how-steps">
-      <div>
-        <h3>{% trans "1. Search or post" %}</h3>
-        <p>{% trans "Passengers search by city and date. Drivers publish a trip with seats and price." %}</p>
-      </div>
-      <div>
-        <h3>{% trans "2. Book a seat" %}</h3>
-        <p>{% trans "Choose seats, see the total, and confirm. Group bookings of 3+ get 10% off." %}</p>
-      </div>
-      <div>
-        <h3>{% trans "3. Travel & rate" %}</h3>
-        <p>{% trans "Meet at the agreed place, pay the driver directly, then leave a rating." %}</p>
-      </div>
-    </div>
-  </section>
-
   <div class="trust">
     <div><h3>{% trans "Pay the driver, nothing extra" %}</h3><p>{% trans "ShareRide adds no commission. The price you see is the price of the seat." %}</p></div>
     <div><h3>{% trans "Know who is driving" %}</h3><p>{% trans "Every driver has a profile and ratings from passengers who rode with them." %}</p></div>
@@ -133,29 +80,7 @@
     </div>
   </section>
 
-  {% if latest_reviews %}
-  <section class="section" aria-labelledby="reviews-title">
-    <div class="section-head">
-      <h2 id="reviews-title">{% trans "What passengers say" %}</h2>
-    </div>
-    <div class="home-reviews">
-      {% for review in latest_reviews %}
-        <article class="card">
-          {% include '_rating.html' with value=review.rating %}
-          <p class="review-comment">
-            {% if review.comment %}{{ review.comment }}{% else %}<span class="muted">{% trans "No written comment" %}</span>{% endif %}
-          </p>
-          <p class="review-meta">
-            {{ review.booking.passenger.get_full_name|default:review.booking.passenger.username }}
-            on
-            {{ review.booking.trip.from_city }} → {{ review.booking.trip.to_city }}
-            · {{ review.created_at|date:"j M Y" }}
-          </p>
-        </article>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+
 </main>
 
 {% else %}

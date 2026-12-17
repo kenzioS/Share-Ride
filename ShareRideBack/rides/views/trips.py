@@ -22,10 +22,11 @@ from rides.trip_service import TripService
 
 
 def upcoming_open_trips():
-    """Trips a passenger can still look at: not cancelled, not departed yet."""
+    """Trips a passenger can still book: open, upcoming and with a free seat."""
     return (
         Trip.objects.with_rating()
         .select_related("driver")
+        .available()
         .filter(status=Trip.Status.OPEN, departure__gt=timezone.now())
     )
 

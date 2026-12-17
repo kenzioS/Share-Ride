@@ -22,6 +22,9 @@
         <span class="avatar" aria-hidden="true">{{ trip.driver.first_name|default:trip.driver.username|first|upper }}</span>
         <span class="driver">{{ trip.driver }}</span>
         {% include '_rating.html' with value=trip.driver_rating count=trip.driver_review_count %}
+        {% if trip.car_brand %}
+          <span class="car-brand">{{ trip.car_brand }}</span>
+        {% endif %}
         {% if trip.is_cancelled %}
           <span class="badge off">Cancelled</span>
         {% elif trip.is_past %}

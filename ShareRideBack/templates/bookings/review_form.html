@@ -19,8 +19,10 @@
         {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
       </div>
     {% endfor %}
-    <button type="submit" class="btn">Submit review</button>
-    <a class="btn btn-outline" href="{% url 'my_bookings' %}">Cancel</a>
+    <div class="review-actions">
+      <button type="submit" class="btn">Submit review</button>
+      <a class="btn btn-outline" href="{% url 'my_bookings' %}">Cancel</a>
+    </div>
   </form>
 </div>
 </main>
