@@ -292,6 +292,30 @@ aside.card .btn { align-self: flex-start; }
 .trip .price small { white-space: nowrap; }
 .trip .actions { align-items: center; }
 
+/* ---- Notifications: messages and confirmation dialog ---- */
+.message { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 14px 18px; font-weight: 500; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--asphalt); border-radius: 12px; box-shadow: 0 6px 18px rgba(9,28,64,.08); animation: msg-in .25s ease-out; transition: opacity .4s; }
+.message::before { content: 'i'; flex: none; width: 24px; height: 24px; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; background: var(--asphalt); border-radius: 50%; }
+.message.success { color: #14633b; background: #f3fbf6; border-color: #cfe9da; border-left-color: var(--ok); }
+.message.success::before { content: '\2713'; background: var(--ok); }
+.message.error { color: #a5281b; background: #fff6f5; border-color: #f1d0cb; border-left-color: #c0392b; }
+.message.error::before { content: '!'; background: #c0392b; }
+.message.warning { color: #8a4208; background: #fff8ef; border-color: #f2d3b0; border-left-color: var(--warn); }
+.message.warning::before { content: '!'; background: var(--warn); }
+.message .close { margin-left: auto; padding: 0 4px; font: inherit; font-size: 22px; line-height: 1; color: inherit; background: transparent; border: 0; opacity: .55; cursor: pointer; }
+.message .close:hover { opacity: 1; }
+.message.hide { opacity: 0; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.confirm { width: calc(100% - 32px); max-width: 400px; padding: 28px 28px 24px; text-align: center; color: var(--ink); border: 0; border-radius: 18px; box-shadow: 0 24px 60px rgba(9,28,64,.35); }
+.confirm::backdrop { background: rgba(9,28,64,.55); backdrop-filter: blur(3px); }
+.confirm[open] { animation: pop .2s ease-out; }
+.confirm-icon { width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: var(--warn); background: #fdeede; border-radius: 50%; }
+.confirm h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.4px; }
+.confirm-text { margin: 0 0 22px; color: var(--muted); }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; }
+.btn-danger-solid { color: #fff; background: #c0392b; }
+.btn-danger-solid:hover { background: #a5281b; }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 /* Home page sections */
 .home-cta { padding-top: 8px; }
 .home-cta-grid {
@@ -496,3 +520,4 @@ aside.card .btn { align-self: flex-start; }
 .home-choose .section-head {
   margin-top: 12px;
 }
+ main
