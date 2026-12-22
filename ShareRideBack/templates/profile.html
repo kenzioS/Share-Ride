@@ -96,8 +96,7 @@
             {% include '_rating.html' with value=review.rating %}
             <p class="review-comment">{% if review.comment %}{{ review.comment }}{% else %}<span class="muted">No comment</span>{% endif %}</p>
             <p class="review-meta">
-              {{ review.booking.passenger.get_full_name|default:review.booking.passenger.username }}
-              · {{ review.created_at|date:"j M Y" }}
+              {{ review.created_at|date:"j M Y" }}
             </p>
           </article>
         {% endfor %}
